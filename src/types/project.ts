@@ -40,4 +40,5 @@ export type Project = {
   updatedAt: string;
 };
 
-export type ProjectInput = Omit<Project, "_id" | "createdAt" | "updatedAt">;
+// `order` is set from the admin list (reorder), never from the project form
+export type ProjectInput = Omit<Project, "_id" | "createdAt" | "updatedAt" | "order">;

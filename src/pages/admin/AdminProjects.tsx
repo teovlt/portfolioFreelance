@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowUpRight, Eye, EyeOff, FolderKanban, Github, Globe, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, FolderKanban, Github, Globe, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -61,6 +61,26 @@ export const AdminProjects = () => {
     }
   };
 
+  // Swaps `project` with its neighbour in the list as shown (possibly filtered),
+  // then persists the order of the whole list: it's the order of the site
+  const move = async (project: Project, direction: -1 | 1) => {
+    const neighbour = filtered[filtered.findIndex((p) => p._id === project._id) + direction];
+    if (!neighbour) return;
+
+    const next = [...projects];
+    const a = next.findIndex((p) => p._id === project._id);
+    const b = next.findIndex((p) => p._id === neighbour._id);
+    [next[a], next[b]] = [next[b], next[a]];
+    setProjects(next);
+
+    try {
+      setProjects(await apiRequest<Project[]>("/projects/reorder", { method: "PUT", body: { ids: next.map((p) => p._id) }, token }));
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Réorganisation impossible.");
+      refresh();
+    }
+  };
+
   const confirmDelete = async () => {
     if (!toDelete) return;
     setIsDeleting(true);
@@ -108,7 +128,7 @@ export const AdminProjects = () => {
         <div>
           <p className="eyebrow mb-3">Contenu</p>
           <h1 className="text-3xl sm:text-4xl font-display font-bold tracking-tight">Projets</h1>
-          <p className="mt-2 text-muted-foreground">Les études de cas affichées dans la section projets du portfolio.</p>
+          <p className="mt-2 text-muted-foreground">Les études de cas affichées dans la section projets du portfolio, dans l'ordre de cette liste.</p>
         </div>
         <Button asChild size="lg" className="w-fit">
           <Link to="/admin/projects/new">
@@ -162,7 +182,7 @@ export const AdminProjects = () => {
         </div>
 
         {/* Column headings */}
-        <div className="hidden xl:grid grid-cols-[minmax(0,1fr)_200px_110px_120px_172px] gap-4 border-b border-border bg-muted/40 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="hidden xl:grid grid-cols-[minmax(0,1fr)_200px_110px_120px_248px] gap-4 border-b border-border bg-muted/40 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           <span>Projet</span>
           <span>Stack</span>
           <span>Statut</span>
@@ -208,10 +228,10 @@ export const AdminProjects = () => {
 
         {!isLoading && !error && filtered.length > 0 && (
           <ul className="divide-y divide-border">
-            {filtered.map((project) => (
+            {filtered.map((project, index) => (
               <li
                 key={project._id}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_200px_110px_120px_172px] items-center gap-x-4 gap-y-3 px-4 sm:px-5 py-4 hover:bg-muted/40 transition-colors"
+                className="group grid grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_200px_110px_120px_248px] items-center gap-x-4 gap-y-3 px-4 sm:px-5 py-4 hover:bg-muted/40 transition-colors"
               >
                 <div className={cn("flex items-center gap-4 min-w-0", !project.visible && "opacity-60")}>
                   <div className="relative hidden sm:block h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
@@ -224,7 +244,7 @@ export const AdminProjects = () => {
                     <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
                       <span className="font-mono">/{project.slug}</span>
                       <span className="opacity-40">·</span>
-                      <span>#{project.order}</span>
+                      <span>#{project.order + 1}</span>
                       {project.liveLink && <Globe className="h-3 w-3" aria-label="Lien live" />}
                       {project.githubLink && <Github className="h-3 w-3" aria-label="Lien GitHub" />}
                       {!project.visible && (
@@ -257,6 +277,19 @@ export const AdminProjects = () => {
 
                 <div className="flex items-center justify-end gap-1">
                   <ProjectStatusBadge status={project.status} className="hidden sm:inline-flex xl:hidden mr-1" />
+                  <Button variant="ghost" size="icon" className="h-9 w-9" title="Monter" disabled={index === 0} onClick={() => move(project, -1)}>
+                    <ChevronUp />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9"
+                    title="Descendre"
+                    disabled={index === filtered.length - 1}
+                    onClick={() => move(project, 1)}
+                  >
+                    <ChevronDown />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"

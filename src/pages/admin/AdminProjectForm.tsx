@@ -32,7 +32,6 @@ const schema = z.object({
   stack: z.string().min(1, "Requis"),
   status: z.nativeEnum(ProjectStatus),
   category: z.nativeEnum(ProjectCategory),
-  order: z.coerce.number().int(),
   visible: z.boolean(),
   liveLink: z.string().optional().or(z.literal("")),
   githubLink: z.string().optional().or(z.literal("")),
@@ -55,7 +54,6 @@ const emptyValues: FormValues = {
   stack: "",
   status: ProjectStatus.STARTED,
   category: ProjectCategory.PERSONAL,
-  order: 0,
   visible: true,
   liveLink: "",
   githubLink: "",
@@ -78,7 +76,6 @@ const toFormValues = (project: Project): FormValues => ({
   stack: project.stack.join(", "),
   status: project.status,
   category: project.category ?? ProjectCategory.PERSONAL,
-  order: project.order,
   visible: project.visible ?? true,
   liveLink: project.liveLink ?? "",
   githubLink: project.githubLink ?? "",
@@ -260,11 +257,6 @@ export const AdminProjectForm = () => {
               <option value={ProjectCategory.PERSONAL}>Produit / projet perso</option>
             </Select>
             <p className="text-xs text-muted-foreground">Section dans laquelle le projet apparaît sur le site.</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="order">Ordre d'affichage</Label>
-            <Input id="order" type="number" {...register("order")} />
-            <p className="text-xs text-muted-foreground">0 = affiché en premier.</p>
           </div>
           <div className="sm:col-span-2 flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
             <div>

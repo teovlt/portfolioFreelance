@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { isValidObjectId } from "mongoose";
 import { Project } from "../models/Project.js";
 import { HttpError } from "../middleware/error.middleware.js";
 
@@ -64,6 +65,16 @@ export const updateProject = async (req: Request, res: Response) => {
   }
 
   res.json(project);
+};
+
+// Persists the order of the whole list from the admin: `ids` in display order
+export const reorderProjects = async (req: Request, res: Response) => {
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string" && isValidObjectId(id))) {
+    throw new HttpError(400, "ids must be an array of ids");
+  }
+  await Project.bulkWrite(ids.map((id, order) => ({ updateOne: { filter: { _id: id }, update: { $set: { order } } } })));
+  res.json(await Project.find().sort({ order: 1 }));
 };
 
 export const deleteProject = async (req: Request, res: Response) => {
