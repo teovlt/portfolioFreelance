@@ -1,10 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Images, UserRound } from "lucide-react";
-import { toast } from "sonner";
-import { apiRequest, ApiError } from "@/lib/api";
-import { useAuth } from "@/providers/auth-provider";
+import { Images } from "lucide-react";
 import { CollectionPage } from "@/components/admin/CollectionPage";
 import { EDITOR_FORM_ID, EditorDialog } from "@/components/admin/EditorDialog";
 import { Field, LocalizedField } from "@/components/admin/fields";
@@ -66,26 +63,14 @@ const PhotoForm = ({ item, onSubmit }: { item?: Photo; onSubmit: (values: FormVa
 };
 
 export const AdminPhotos = () => {
-  const { items, isLoading, error, refresh, save, remove, move } = useAdminCollection<Photo>("photos");
+  const { items, isLoading, error, save, remove, move } = useAdminCollection<Photo>("photos");
   const editor = useEditor(save, items);
-  const { token } = useAuth();
-
-  // A single hero photo: picking one clears the previous, picking it again clears it
-  const toggleHero = async (p: Photo) => {
-    try {
-      await apiRequest(`/photos/${p._id}/hero`, { method: "PUT", body: { hero: !p.hero }, token });
-      await refresh();
-      toast.success(p.hero ? "Le hero reprend la photo par défaut." : "Photo utilisée dans le hero.");
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Modification impossible.");
-    }
-  };
 
   return (
     <>
       <CollectionPage
         title="Photos"
-        description="Le carrousel de la section « À propos », dans l'ordre d'affichage, et la photo de la pastille du hero sur l'accueil."
+        description="Le carrousel de la section « À propos », dans l'ordre d'affichage."
         icon={Images}
         newLabel="Ajouter une photo"
         onNew={editor.openNew}
@@ -104,28 +89,12 @@ export const AdminPhotos = () => {
           await save({ visible: !p.visible }, p._id);
         }}
         renderItem={(p) => (
-          <div>
-            <button type="button" onClick={() => editor.openEdit(p)} className="relative block w-full text-left">
-              <div className="aspect-[4/5] bg-muted">
-                <img src={p.src} alt={p.alt.fr} className="h-full w-full object-cover" style={{ objectPosition: p.position }} />
-              </div>
-              {p.hero && (
-                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
-                  <UserRound className="h-3 w-3" />
-                  Hero
-                </span>
-              )}
-              <p className="line-clamp-2 px-3 pt-2.5 text-xs text-muted-foreground">{p.alt.fr}</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleHero(p)}
-              className="mx-3 mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <UserRound className="h-3.5 w-3.5" />
-              {p.hero ? "Retirer du hero" : "Utiliser pour le hero"}
-            </button>
-          </div>
+          <button type="button" onClick={() => editor.openEdit(p)} className="block w-full text-left">
+            <div className="aspect-[4/5] bg-muted">
+              <img src={p.src} alt={p.alt.fr} className="h-full w-full object-cover" style={{ objectPosition: p.position }} />
+            </div>
+            <p className="line-clamp-2 px-3 pt-2.5 text-xs text-muted-foreground">{p.alt.fr}</p>
+          </button>
         )}
       />
       <EditorDialog

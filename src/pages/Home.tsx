@@ -9,7 +9,7 @@ import { HeroSocialProof } from "@/components/customs/hero-social-proof";
 import { motion } from "framer-motion";
 import { usePackagePricing } from "@/hooks/usePackagePricing";
 import { usePublicContent } from "@/hooks/usePublicContent";
-import type { Photo, Review } from "@/types/content";
+import type { Review } from "@/types/content";
 
 export const Home = () => {
   const { t } = useTranslation();
@@ -21,9 +21,6 @@ export const Home = () => {
   // ones the card next to them shows, rather than numbers written in the copy.
   // A dash holds their place while loading so the row doesn't jump.
   const { data: reviews, isLoading } = usePublicContent<Review[]>("/reviews", []);
-  // Picked in the admin (Photos); the bundled portrait until one is chosen
-  const { data: photos } = usePublicContent<Photo[]>("/photos", []);
-  const heroPhoto = photos.find((p) => p.hero);
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
 
   const stats = [
@@ -74,26 +71,10 @@ export const Home = () => {
           <motion.div className="max-w-4xl" initial="hidden" animate="visible" variants={containerVariants}>
             <motion.div
               variants={itemVariants}
-              className="inline-flex items-center gap-3 border border-border bg-card rounded-full py-1 pl-1 pr-4 mb-4"
+              className="inline-flex items-center gap-2 border border-border rounded-full px-4 py-1.5 mb-4"
             >
-              {/* A face next to the name: visitors know straight away who they'd be working with */}
-              <img
-                src={heroPhoto?.src ?? "/images/about/me-avatar.jpg"}
-                alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover flex-shrink-0"
-                style={heroPhoto ? { objectPosition: heroPhoto.position } : undefined}
-              />
-              <span className="flex flex-col text-sm leading-tight">
-                <span>
-                  <span className="font-semibold">Téo Villet</span>, {t("home.badgeRole")}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
-                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                  {t("home.badge")}
-                </span>
-              </span>
+              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <span className="text-sm font-medium">{t("home.badge")}</span>
             </motion.div>
 
             <motion.h1
