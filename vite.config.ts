@@ -1,10 +1,28 @@
 import path from "path";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// The hero's text is set in these three files (Latin subset only, the others load on
+// demand). Preloaded from the HTML, they download alongside the JS instead of after
+// the CSS is parsed, so the title shows in its final font sooner
+const preloadHeroFonts = (): Plugin => ({
+  name: "preload-hero-fonts",
+  apply: "build",
+  transformIndexHtml(_html, ctx) {
+    const files = Object.keys(ctx.bundle ?? {}).filter((f) =>
+      /\/(inter-latin-wght-normal|fraunces-latin-opsz-normal|fraunces-latin-opsz-italic)-[\w-]+\.woff2$/.test(f),
+    );
+    return files.map((f) => ({
+      tag: "link",
+      attrs: { rel: "preload", href: `/${f}`, as: "font", type: "font/woff2", crossorigin: "" },
+      injectTo: "head",
+    }));
+  },
+});
 
 export default defineConfig({
   base: "/",
-  plugins: [react()],
+  plugins: [react(), preloadHeroFonts()],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   build: {
     outDir: "dist",

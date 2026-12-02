@@ -1,15 +1,17 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowUpRight, Mail, PenLine, Phone } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useSectionNav } from "@/hooks/useSectionNav";
 import { useTranslation } from "react-i18next";
 import { isExternalUrl, SocialIcon } from "@/components/SocialIcon";
-import { ReviewDialog } from "@/components/customs/review-dialog";
 import { OPEN_REVIEW_EVENT } from "@/utils/reviewDialog";
 import { usePublicContent } from "@/hooks/usePublicContent";
 import type { ContactInfo, Social } from "@/types/content";
 import { WhatsAppIcon, whatsAppLink } from "@/components/WhatsApp";
+
+// Only fetched once someone opens it: most visitors never do
+const ReviewDialog = lazy(() => import("@/components/customs/review-dialog").then((m) => ({ default: m.ReviewDialog })));
 
 export function Footer() {
   const { t } = useTranslation();
@@ -18,6 +20,11 @@ export function Footer() {
   const { data: info } = usePublicContent<ContactInfo | null>("/contact", null);
   const { data: trades } = usePublicContent<{ slug: string; trade: string }[]>("/landings", []);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  // Stays mounted after the first opening so the closing animation still plays
+  const [reviewRequested, setReviewRequested] = useState(false);
+  useEffect(() => {
+    if (isReviewOpen) setReviewRequested(true);
+  }, [isReviewOpen]);
   const [params, setParams] = useSearchParams();
 
   useEffect(() => {
@@ -202,7 +209,11 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <ReviewDialog open={isReviewOpen} onOpenChange={setIsReviewOpen} />
+      {reviewRequested && (
+        <Suspense fallback={null}>
+          <ReviewDialog open={isReviewOpen} onOpenChange={setIsReviewOpen} />
+        </Suspense>
+      )}
     </footer>
   );
 }

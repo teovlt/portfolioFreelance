@@ -9,7 +9,8 @@
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "preview": "vite preview",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "images:webp": "node scripts/webp-images.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.1.0",
