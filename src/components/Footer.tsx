@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, PenLine } from "lucide-react";
+import { ArrowUpRight, Mail, PenLine, Phone } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useSectionNav } from "@/hooks/useSectionNav";
 import { useTranslation } from "react-i18next";
@@ -111,22 +111,48 @@ export function Footer() {
 
           <div>
             <p className="eyebrow text-ink-foreground/50 mb-4">{t("footer.columns.contactTitle")}</p>
-            <div className="flex flex-wrap items-center gap-1 -ml-2">
-              {socials.map((social) => (
-                <Button
-                  key={social._id}
-                  variant="ghost"
-                  size="icon"
-                  asChild
-                  aria-label={social.label}
-                  title={social.label}
-                  className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
-                >
-                  <a href={social.url} {...(isExternalUrl(social.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                    <SocialIcon icon={social.icon} className="h-5 w-5" />
+            {/* Written out in full: a visible number and address reassure more than icons alone */}
+            {info && (
+              <div className="flex flex-col gap-2.5 text-sm mb-4">
+                {info.phone && (
+                  <a
+                    href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
+                    className="inline-flex items-center gap-2 text-ink-foreground/70 hover:text-ink-foreground transition-colors w-fit"
+                  >
+                    <Phone className="h-4 w-4" />
+                    {info.phone}
                   </a>
-                </Button>
-              ))}
+                )}
+                {info.email && (
+                  <a
+                    href={`mailto:${info.email}`}
+                    className="inline-flex items-center gap-2 text-ink-foreground/70 hover:text-ink-foreground transition-colors w-fit break-all"
+                  >
+                    <Mail className="h-4 w-4 flex-shrink-0" />
+                    {info.email}
+                  </a>
+                )}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-1 -ml-2">
+              {/* The address is already written out above, so its icon would repeat it */}
+              {socials
+                .filter((s) => !(info?.email && s.url.startsWith("mailto:")))
+                .map((social) => (
+                  <Button
+                    key={social._id}
+                    variant="ghost"
+                    size="icon"
+                    asChild
+                    aria-label={social.label}
+                    title={social.label}
+                    className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
+                  >
+                    <a href={social.url} {...(isExternalUrl(social.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      <SocialIcon icon={social.icon} className="h-5 w-5" />
+                    </a>
+                  </Button>
+                ))}
               {/* From the contact info, unless an older WhatsApp social already shows it */}
               {info?.whatsapp && !socials.some((s) => s.icon === "whatsapp") && (
                 <Button
@@ -155,8 +181,15 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8">
-          <p className="text-sm text-ink-foreground/50">
-            © {currentYear} Téo Villet. {t("footer.rights")}
+          <p className="text-sm text-ink-foreground/50 text-center sm:text-left">
+            © {currentYear} Téo Villet, {t("footer.status")}
+            {info?.siret && (
+              <>
+                {" · "}
+                <span className="whitespace-nowrap">SIRET {info.siret}</span>
+              </>
+            )}
+            . {t("footer.rights")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-ink-foreground/50">
             <Link to="/mentions-legales" className="hover:text-ink-foreground transition-colors">

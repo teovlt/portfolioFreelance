@@ -392,6 +392,7 @@ const contactInfo = {
   phone: "+33 6 18 21 56 37",
   location: { fr: "Grenoble, FR", en: "Grenoble, FR" },
   locationUrl: "https://www.google.fr/search?q=lille+grenoble",
+  siret: "929 530 061 00027",
 };
 
 const faqs = [
