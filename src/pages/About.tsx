@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, MapPin, Calendar, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAutoplay } from "@/hooks/useAutoplay";
 import { useLocalize, usePublicContent } from "@/hooks/usePublicContent";
 import type { Photo } from "@/types/content";
@@ -21,7 +21,9 @@ const slideVariants = {
 export const About = () => {
   const { t } = useTranslation();
   const localize = useLocalize();
-  const { data: aboutPhotos } = usePublicContent<Photo[]>("/photos", []);
+  const { data: photos } = usePublicContent<Photo[]>("/photos", []);
+  // The listing also carries the hero photo when it's hidden from the carousel
+  const aboutPhotos = useMemo(() => photos.filter((p) => p.visible), [photos]);
   // The projects published in the admin, the ones listed in the section above
   const { data: projects, isLoading: projectsLoading } = usePublicContent<Project[]>("/projects", []);
   const [[page, direction], setPage] = useState([0, 0]);
