@@ -71,10 +71,25 @@ export const Home = () => {
           <motion.div className="max-w-4xl" initial="hidden" animate="visible" variants={containerVariants}>
             <motion.div
               variants={itemVariants}
-              className="inline-flex items-center gap-2 border border-border rounded-full px-4 py-1.5 mb-4"
+              className="inline-flex items-center gap-3 border border-border bg-card rounded-full py-1 pl-1 pr-4 mb-4"
             >
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-sm font-medium">{t("home.badge")}</span>
+              {/* A face next to the name: visitors know straight away who they'd be working with */}
+              <img
+                src="/images/about/me-avatar.jpg"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover flex-shrink-0"
+              />
+              <span className="flex flex-col text-sm leading-tight">
+                <span>
+                  <span className="font-semibold">Téo Villet</span>, {t("home.badgeRole")}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
+                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                  {t("home.badge")}
+                </span>
+              </span>
             </motion.div>
 
             <motion.h1
