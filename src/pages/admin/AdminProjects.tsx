@@ -20,7 +20,9 @@ const shortDateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", mo
 export const AdminProjects = () => {
   const { projects, setProjects, isLoading, error, refresh } = useProjects({ admin: true });
   const { token } = useAuth();
+  // `toDelete` outlives the dialog's closing, so its title stays during the fade-out
   const [toDelete, setToDelete] = useState<Project | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -81,14 +83,22 @@ export const AdminProjects = () => {
     }
   };
 
+  const askDelete = (project: Project) => {
+    setToDelete(project);
+    setIsDeleteOpen(true);
+  };
+
+  // Removes the project from the list in place: a refresh would swap the whole
+  // list and the stats for loading skeletons, then redraw them
   const confirmDelete = async () => {
     if (!toDelete) return;
+    const deleted = toDelete;
     setIsDeleting(true);
     try {
-      await apiRequest(`/projects/${toDelete.slug}`, { method: "DELETE", token });
-      toast.success(`"${toDelete.title}" supprimé.`);
-      setToDelete(null);
-      refresh();
+      await apiRequest(`/projects/${deleted.slug}`, { method: "DELETE", token });
+      setProjects((current) => current.filter((p) => p._id !== deleted._id));
+      setIsDeleteOpen(false);
+      toast.success(`"${deleted.title}" supprimé.`);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Suppression impossible.");
     } finally {
@@ -320,7 +330,7 @@ export const AdminProjects = () => {
                     size="icon"
                     className="h-9 w-9 hover:bg-destructive/10 hover:text-destructive"
                     title="Supprimer"
-                    onClick={() => setToDelete(project)}
+                    onClick={() => askDelete(project)}
                   >
                     <Trash2 />
                   </Button>
@@ -337,7 +347,7 @@ export const AdminProjects = () => {
         )}
       </div>
 
-      <Dialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
+      <Dialog open={isDeleteOpen} onOpenChange={(open) => !open && !isDeleting && setIsDeleteOpen(false)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Supprimer ce projet ?</DialogTitle>
@@ -346,7 +356,7 @@ export const AdminProjects = () => {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setToDelete(null)}>
+            <Button variant="outline" onClick={() => setIsDeleteOpen(false)} disabled={isDeleting}>
               Annuler
             </Button>
             <Button variant="destructive" onClick={confirmDelete} disabled={isDeleting}>
