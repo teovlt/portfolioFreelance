@@ -64,17 +64,17 @@ export const SiteRays = () => {
           rayColor2={palette.primary}
           blend={0.55}
           origin="top-right"
-          speed={1}
-          intensity={palette.dark ? 1.4 : 1.1}
-          spread={1.6}
+          speed={1.6}
+          intensity={palette.dark ? 1.55 : 1.25}
+          spread={1.9}
           density={4}
           sharpness={0.35}
-          falloff={1.9}
-          glow={0.6}
+          falloff={1.65}
+          glow={0.7}
           followMouse
-          mouseInfluence={0.25}
+          mouseInfluence={0.4}
           lightMode={!palette.dark}
-          opacity={palette.dark ? 0.7 : 0.45}
+          opacity={palette.dark ? 0.75 : 0.52}
           maxDevicePixelRatio={1}
         />
       </Suspense>
