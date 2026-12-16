@@ -10,10 +10,9 @@ import { isApp, projectColor, projectScreens } from "@/utils/projects";
 
 const DELAY = 5000;
 
-// The top of a case study: the project on its devices (a laptop and a phone
-// for a site, three phones for an app), every screen changing at once. It
-// moves on by itself, and with the arrows, the progress bar, a swipe or the
-// keyboard.
+// The top of a case study: the project on its devices (a laptop for a site,
+// three phones for an app), every screen changing at once. It moves on by
+// itself, and with the arrows, the progress bar, a swipe or the keyboard.
 export const ProjectShowcase = ({ project }: { project: Project }) => {
   const { t } = useTranslation();
   const count = projectScreens(project).length;
@@ -65,7 +64,7 @@ export const ProjectShowcase = ({ project }: { project: Project }) => {
             animated
             showUrl
             eager
-            className={cn(isApp(project) ? "aspect-[16/12] sm:aspect-[16/10]" : "aspect-[16/11.5] sm:aspect-[16/10.4]")}
+            className={cn(isApp(project) ? "aspect-[16/12] sm:aspect-[16/10]" : "aspect-[16/10.4]")}
           />
         </div>
       </motion.div>

@@ -15,16 +15,12 @@ export const sortProjects = (projects: Project[]) =>
 export const projectPlatform = (project: Project) => project.platform ?? ProjectPlatform.WEB;
 export const isApp = (project: Project) => projectPlatform(project) === ProjectPlatform.APP;
 
-// The screens shown on the devices. A site: desktop shots, each with the phone shot at the same
-// position (or a crop of the desktop one when it has none). An app: its phone shots.
+// The screens shown on the devices: a site's desktop shots on the laptop, an
+// app's phone shots (or its desktop ones while it has none)
 export const projectScreens = (project: Project) => {
   const desktop = [project.image, ...(project.gallery ?? [])].filter(Boolean);
-  const mobile = (project.mobileGallery ?? []).filter(Boolean);
-  if (isApp(project)) {
-    const shots = mobile.length ? mobile : desktop;
-    return shots.map((src) => ({ desktop: src, mobile: src }));
-  }
-  return desktop.map((src, i) => ({ desktop: src, mobile: mobile[i] ?? mobile[0] ?? src }));
+  const mobile = isApp(project) ? (project.mobileGallery ?? []).filter(Boolean) : [];
+  return (mobile.length ? mobile : desktop).map((src) => ({ desktop: src, mobile: src }));
 };
 
 // Fallback colours for projects without their own, taken from the site's palette per kind

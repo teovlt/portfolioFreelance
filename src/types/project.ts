@@ -28,7 +28,7 @@ export type Project = {
   title: string;
   image: string;
   gallery?: string[];
-  // Phone screenshots, matched by position with the cover + gallery
+  // Phone screenshots of an app
   mobileGallery?: string[];
   platform?: ProjectPlatform;
   color?: string;

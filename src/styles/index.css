@@ -481,6 +481,15 @@
   opacity: 1;
   transform: none;
 }
+/* A website: the laptop alone, centred */
+.dv-scene.is-web .dv-laptop {
+  left: 6%;
+  top: 1%;
+  width: 88%;
+}
+.group:hover .dv-scene.is-web .dv-laptop {
+  transform: translateY(-1.5%);
+}
 /* An app: three phones, the middle one in front */
 .dv-scene.is-app .dv-phone {
   bottom: 2%;
@@ -504,9 +513,6 @@
 .dv-scene.is-app .dv-right {
   right: 14%;
   transform: rotate(7deg);
-}
-.group:hover .dv-scene:not(.is-app) .dv-phone {
-  transform: translateY(-4%);
 }
 .group:hover .dv-scene.is-app .dv-mid {
   transform: translateX(-50%) translateY(-4%);

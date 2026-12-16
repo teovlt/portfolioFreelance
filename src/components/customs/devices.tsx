@@ -44,7 +44,7 @@ const Phone = ({
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
-// A website on a laptop with its phone version beside it, or an app on three
+// A website on a laptop, or an app on three
 // phones. With `animated`, every screenshot is loaded and `index` picks the
 // one shown, on every device at once; without, each device shows a still.
 export const DeviceScene = ({
@@ -97,7 +97,7 @@ export const DeviceScene = ({
 
   const host = project.liveLink?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   return (
-    <div className={cn("dv-scene aspect-[16/11] w-full", className)}>
+    <div className={cn("dv-scene is-web aspect-[16/10] w-full", className)}>
       <div className="dv-laptop">
         <div className="dv-laptop-screen">
           {showUrl && host && (
@@ -119,7 +119,6 @@ export const DeviceScene = ({
         </div>
         <div className="dv-laptop-base" />
       </div>
-      <Phone srcs={animated ? screens.map((s) => s.mobile) : [at(0).mobile]} index={animated ? wrap(index, n) : 0} alt="" eager={eager} />
     </div>
   );
 };

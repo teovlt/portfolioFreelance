@@ -31,7 +31,7 @@ const projectSchema = new Schema(
     image: { type: String, required: true },
     // Extra screenshots shown after the cover in the case study carousel
     gallery: { type: [String], default: [] },
-    // Phone screenshots, matched by position with the cover + gallery so both screens change together
+    // Phone screenshots of an app, in the order they scroll
     mobileGallery: { type: [String], default: [] },
     platform: { type: String, enum: Object.values(ProjectPlatform), default: ProjectPlatform.WEB },
     // Project's own colour (#rrggbb), used for its tab in the projects list

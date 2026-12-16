@@ -330,7 +330,9 @@ export const AdminProjectForm = () => {
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              {isApp ? "Montré sur trois téléphones, avec les badges des stores." : "Montré sur un PC et un téléphone."}
+              {isApp
+                ? "Montré sur trois téléphones, avec les badges des stores."
+                : "Montré sur un PC, avec la mention « Adapté au mobile »."}
             </p>
           </div>
           <div className="space-y-2">
@@ -421,18 +423,15 @@ export const AdminProjectForm = () => {
                 : "Affichées après la couverture sur l'écran du PC. Plusieurs fichiers à la fois, glisser-déposer accepté."}
             </p>
           </div>
-          <div className="space-y-2 sm:col-span-2">
-            <Label className="flex items-center gap-1.5">
-              <Smartphone className="h-3.5 w-3.5" /> Captures mobiles
-              {!isApp && <span className="font-normal text-muted-foreground">(optionnel)</span>}
-            </Label>
-            <GalleryUpload value={mobileGallery ?? []} onChange={(urls) => setValue("mobileGallery", urls, { shouldDirty: true })} />
-            <p className="text-xs text-muted-foreground">
-              {isApp
-                ? "Les écrans de l'app, au format téléphone, dans l'ordre où ils défilent."
-                : "Au format téléphone. La 1re va avec la couverture, la 2e avec la 1re image de la galerie, etc. : les deux écrans changent ensemble. Sans capture, le téléphone montre la capture PC recadrée."}
-            </p>
-          </div>
+          {isApp && (
+            <div className="space-y-2 sm:col-span-2">
+              <Label className="flex items-center gap-1.5">
+                <Smartphone className="h-3.5 w-3.5" /> Captures mobiles
+              </Label>
+              <GalleryUpload value={mobileGallery ?? []} onChange={(urls) => setValue("mobileGallery", urls, { shouldDirty: true })} />
+              <p className="text-xs text-muted-foreground">Les écrans de l'app, au format téléphone, dans l'ordre où ils défilent.</p>
+            </div>
+          )}
         </div>
       </FormSection>
 
