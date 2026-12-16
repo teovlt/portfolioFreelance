@@ -86,6 +86,14 @@ export const ProjectCaseStudy = () => {
           <div className="grid gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-14 lg:items-start">
             <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28">
               <ProjectShowcase project={study} />
+              {/* On a computer the reviews fill the space under the screens; on a phone they close the story */}
+              {projectReviews.length > 0 && (
+                <div className="mt-10 hidden gap-3 lg:grid">
+                  {projectReviews.map((review) => (
+                    <ProjectReview key={review._id} review={review} className="bg-card" />
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="order-1 lg:order-none lg:col-start-2 lg:row-start-1">
@@ -240,7 +248,7 @@ export const ProjectCaseStudy = () => {
                 </div>
               </Story>
               {projectReviews.length > 0 && (
-                <div className="grid gap-3 pt-7">
+                <div className="grid gap-3 pt-7 lg:hidden">
                   {projectReviews.map((review) => (
                     <ProjectReview key={review._id} review={review} className="bg-card" />
                   ))}
