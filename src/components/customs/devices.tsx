@@ -22,22 +22,35 @@ const Shots = ({ srcs, index, alt, eager }: { srcs: string[]; index: number; alt
   </>
 );
 
+// Makes a screen open its screenshot full screen
+const Zoom = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button
+    type="button"
+    aria-label={label}
+    onClick={onClick}
+    className="absolute inset-0 z-[4] cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+  />
+);
+
 const Phone = ({
   srcs,
   index,
   alt,
   className,
   eager,
+  zoom,
 }: {
   srcs: string[];
   index: number;
   alt: string;
   className?: string;
   eager?: boolean;
+  zoom?: { label: string; onClick: () => void };
 }) => (
   <div className={cn("dv-phone", className)}>
     <div className="dv-viewport">
       <Shots srcs={srcs} index={index} alt={alt} eager={eager} />
+      {zoom && <Zoom {...zoom} />}
     </div>
   </div>
 );
@@ -46,13 +59,16 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
 // A website on a laptop, or an app on three phones (the current screen in
 // the middle, its neighbours either side). With `animated`, every screenshot
-// is loaded and `index` picks the one shown; without, a still.
+// is loaded and `index` picks the one shown; without, a still. With
+// `onOpen`, clicking a screen calls it with the index of the screenshot shown.
 export const DeviceScene = ({
   project,
   index = 0,
   animated = false,
   showUrl = false,
   eager = false,
+  onOpen,
+  openLabel = "",
   className,
 }: {
   project: Project;
@@ -60,6 +76,8 @@ export const DeviceScene = ({
   animated?: boolean;
   showUrl?: boolean;
   eager?: boolean;
+  onOpen?: (index: number) => void;
+  openLabel?: string;
   className?: string;
 }) => {
   const screens = projectScreens(project);
@@ -86,6 +104,7 @@ export const DeviceScene = ({
               alt={offset === 0 ? alt : ""}
               className={position}
               eager={eager && offset === 0}
+              zoom={onOpen && { label: openLabel, onClick: () => onOpen(wrap(index + offset, n)) }}
             />
           );
         })}
@@ -113,6 +132,7 @@ export const DeviceScene = ({
               alt={alt}
               eager={eager}
             />
+            {onOpen && <Zoom label={openLabel} onClick={() => onOpen(wrap(index, n))} />}
           </div>
         </div>
         <div className="dv-laptop-base" />
