@@ -14,6 +14,7 @@ import { Process } from "@/pages/Process";
 import { Faq } from "@/pages/Faq";
 import { LocalSeo } from "@/pages/LocalSeo";
 import { BusinessSchema } from "@/components/BusinessSchema";
+import { SiteRays } from "@/components/SiteRays";
 import { PackageProvider } from "@/providers/package-provider";
 import { scrollToHash } from "@/utils/scrollToSection";
 
@@ -122,6 +123,7 @@ const RootLayout = () => {
       >
         {t("a11y.skipToContent")}
       </a>
+      <SiteRays />
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Outlet />
