@@ -4,7 +4,21 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowUpRight, Github, Globe, ImageIcon, Info, Languages, ListChecks, Plus, Save, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Github,
+  Globe,
+  ImageIcon,
+  Info,
+  Languages,
+  ListChecks,
+  Monitor,
+  Plus,
+  Save,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +28,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAuth } from "@/providers/auth-provider";
 import { apiRequest, ApiError } from "@/lib/api";
-import { ProjectCategory, ProjectStatus, type Project, type ProjectInput } from "@/types/project";
+import { ProjectCategory, ProjectPlatform, ProjectStatus, type Project, type ProjectInput } from "@/types/project";
+import { cn } from "@/lib/utils";
 import { ProjectStatusBadge } from "./ProjectStatusBadge";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { GalleryUpload } from "@/components/admin/GalleryUpload";
@@ -29,12 +44,20 @@ const schema = z.object({
   title: z.string().min(1, "Requis"),
   image: z.string().min(1, "Requis"),
   gallery: z.array(z.string()),
+  mobileGallery: z.array(z.string()),
+  platform: z.nativeEnum(ProjectPlatform),
+  color: z
+    .string()
+    .regex(/^(#[0-9a-fA-F]{6})?$/, "Couleur au format #rrggbb")
+    .optional(),
   stack: z.string().min(1, "Requis"),
   status: z.nativeEnum(ProjectStatus),
   category: z.nativeEnum(ProjectCategory),
   visible: z.boolean(),
   liveLink: z.string().optional().or(z.literal("")),
   githubLink: z.string().optional().or(z.literal("")),
+  appStoreLink: z.string().optional().or(z.literal("")),
+  playStoreLink: z.string().optional().or(z.literal("")),
   tagline: localizedText,
   role: localizedText,
   timeline: localizedText,
@@ -51,12 +74,17 @@ const emptyValues: FormValues = {
   title: "",
   image: "",
   gallery: [],
+  mobileGallery: [],
+  platform: ProjectPlatform.WEB,
+  color: "",
   stack: "",
   status: ProjectStatus.STARTED,
   category: ProjectCategory.PERSONAL,
   visible: true,
   liveLink: "",
   githubLink: "",
+  appStoreLink: "",
+  playStoreLink: "",
   tagline: { fr: "", en: "" },
   role: { fr: "", en: "" },
   timeline: { fr: "", en: "" },
@@ -73,12 +101,17 @@ const toFormValues = (project: Project): FormValues => ({
   title: project.title,
   image: project.image,
   gallery: project.gallery ?? [],
+  mobileGallery: project.mobileGallery ?? [],
+  platform: project.platform ?? ProjectPlatform.WEB,
+  color: project.color ?? "",
   stack: project.stack.join(", "),
   status: project.status,
   category: project.category ?? ProjectCategory.PERSONAL,
   visible: project.visible ?? true,
   liveLink: project.liveLink ?? "",
   githubLink: project.githubLink ?? "",
+  appStoreLink: project.appStoreLink ?? "",
+  playStoreLink: project.playStoreLink ?? "",
   tagline: project.tagline,
   role: project.role,
   timeline: project.timeline,
@@ -108,7 +141,18 @@ export const AdminProjectForm = () => {
 
   const { fields, append, remove } = useFieldArray({ control, name: "features" });
 
-  const [title, image, gallery, stack, status, visible] = watch(["title", "image", "gallery", "stack", "status", "visible"]);
+  const [title, image, gallery, mobileGallery, platform, color, stack, status, visible] = watch([
+    "title",
+    "image",
+    "gallery",
+    "mobileGallery",
+    "platform",
+    "color",
+    "stack",
+    "status",
+    "visible",
+  ]);
+  const isApp = platform === ProjectPlatform.APP;
   const stackItems = (stack ?? "")
     .split(",")
     .map((s) => s.trim())
@@ -135,7 +179,11 @@ export const AdminProjectForm = () => {
         .filter(Boolean),
       liveLink: values.liveLink || undefined,
       githubLink: values.githubLink || undefined,
-    } as ProjectInput;
+      // null rather than undefined, so emptying the field clears it
+      appStoreLink: values.appStoreLink || null,
+      playStoreLink: values.playStoreLink || null,
+      color: values.color || null,
+    } as unknown as ProjectInput;
 
     try {
       const saved = isEditing
@@ -258,6 +306,53 @@ export const AdminProjectForm = () => {
             </Select>
             <p className="text-xs text-muted-foreground">Section dans laquelle le projet apparaît sur le site.</p>
           </div>
+          <div className="space-y-2">
+            <Label>Type</Label>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type de projet">
+              {[
+                { value: ProjectPlatform.WEB, label: "Site web", icon: Monitor },
+                { value: ProjectPlatform.APP, label: "App mobile", icon: Smartphone },
+              ].map(({ value, label, icon: Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={platform === value}
+                  onClick={() => setValue("platform", value, { shouldDirty: true })}
+                  className={cn(
+                    "flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors",
+                    platform === value ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground/40",
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {isApp ? "Montré sur trois téléphones, avec les badges des stores." : "Montré sur un PC et un téléphone."}
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="color">
+              Couleur <span className="font-normal text-muted-foreground">(optionnel)</span>
+            </Label>
+            <div className="flex gap-2">
+              <input
+                type="color"
+                aria-label="Choisir la couleur"
+                value={color || "#3c5ced"}
+                onChange={(e) => setValue("color", e.target.value, { shouldDirty: true, shouldValidate: true })}
+                className="h-9 w-12 flex-shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1"
+              />
+              <Input id="color" placeholder="#1f3d2b" className="font-mono" {...register("color")} />
+            </div>
+            {errors.color ? (
+              fieldError(errors.color.message)
+            ) : (
+              <p className="text-xs text-muted-foreground">Bord et flèche de son onglet dans la liste. Vide : couleur de la catégorie.</p>
+            )}
+          </div>
           <div className="sm:col-span-2 flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
             <div>
               <Label htmlFor="visible">Publié sur le site</Label>
@@ -296,6 +391,23 @@ export const AdminProjectForm = () => {
                 </Label>
                 <Input id="githubLink" placeholder="https://github.com/..." {...register("githubLink")} />
               </div>
+              {isApp && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="appStoreLink">
+                      App Store <span className="font-normal text-muted-foreground">(optionnel)</span>
+                    </Label>
+                    <Input id="appStoreLink" placeholder="https://apps.apple.com/..." {...register("appStoreLink")} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="playStoreLink">
+                      Google Play <span className="font-normal text-muted-foreground">(optionnel)</span>
+                    </Label>
+                    <Input id="playStoreLink" placeholder="https://play.google.com/store/apps/..." {...register("playStoreLink")} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Chaque badge n'apparaît sur la page que si son lien est rempli.</p>
+                </>
+              )}
             </div>
           </div>
           <div className="space-y-2 sm:col-span-2">
@@ -304,7 +416,21 @@ export const AdminProjectForm = () => {
             </Label>
             <GalleryUpload value={gallery ?? []} onChange={(urls) => setValue("gallery", urls, { shouldDirty: true })} />
             <p className="text-xs text-muted-foreground">
-              Affichées après la couverture dans le carrousel de la page projet. Plusieurs fichiers à la fois, glisser-déposer accepté.
+              {isApp
+                ? "Captures PC éventuelles. Pour une app, ce sont les captures mobiles ci-dessous qui sont montrées."
+                : "Affichées après la couverture sur l'écran du PC. Plusieurs fichiers à la fois, glisser-déposer accepté."}
+            </p>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label className="flex items-center gap-1.5">
+              <Smartphone className="h-3.5 w-3.5" /> Captures mobiles
+              {!isApp && <span className="font-normal text-muted-foreground">(optionnel)</span>}
+            </Label>
+            <GalleryUpload value={mobileGallery ?? []} onChange={(urls) => setValue("mobileGallery", urls, { shouldDirty: true })} />
+            <p className="text-xs text-muted-foreground">
+              {isApp
+                ? "Les écrans de l'app, au format téléphone, dans l'ordre où ils défilent."
+                : "Au format téléphone. La 1re va avec la couverture, la 2e avec la 1re image de la galerie, etc. : les deux écrans changent ensemble. Sans capture, le téléphone montre la capture PC recadrée."}
             </p>
           </div>
         </div>

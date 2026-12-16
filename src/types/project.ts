@@ -11,6 +11,12 @@ export enum ProjectCategory {
   PERSONAL = "personal",
 }
 
+// A website is shown on a laptop and a phone, an app on phones only
+export enum ProjectPlatform {
+  WEB = "web",
+  APP = "app",
+}
+
 export type LocalizedText = {
   fr: string;
   en: string;
@@ -22,6 +28,10 @@ export type Project = {
   title: string;
   image: string;
   gallery?: string[];
+  // Phone screenshots, matched by position with the cover + gallery
+  mobileGallery?: string[];
+  platform?: ProjectPlatform;
+  color?: string;
   stack: string[];
   status: ProjectStatus;
   category: ProjectCategory;
@@ -29,6 +39,8 @@ export type Project = {
   visible: boolean;
   liveLink?: string;
   githubLink?: string;
+  appStoreLink?: string;
+  playStoreLink?: string;
   tagline: LocalizedText;
   role: LocalizedText;
   timeline: LocalizedText;

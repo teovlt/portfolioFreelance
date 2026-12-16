@@ -359,6 +359,173 @@
   }
 }
 @keyframes logo-accent {
-  from { transform: rotate(20deg); }
-  to { transform: rotate(0deg); }
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Devices that frame the project screenshots (components/customs/devices.tsx).
+   Sizes are in % of the scene so the whole thing scales with its box. */
+.dv-scene {
+  position: relative;
+}
+.dv-laptop {
+  position: absolute;
+  left: 0;
+  top: 4%;
+  width: 86%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dv-laptop-screen {
+  background: #0d0f14;
+  border-radius: 2.2% 2.2% 0 0 / 3.4% 3.4% 0 0;
+  padding: 2.4% 2.4% 3%;
+  box-shadow: 0 30px 60px -30px rgb(10 15 28 / 0.55);
+}
+.dv-laptop-base {
+  position: relative;
+  height: 0;
+  padding-bottom: 3.2%;
+  margin: 0 -7%;
+  background: linear-gradient(#e6e8ee, #b9bec9);
+  border-radius: 0 0 14px 14px / 0 0 60% 60%;
+}
+.dv-laptop-base::before {
+  content: "";
+  position: absolute;
+  left: 42%;
+  right: 42%;
+  top: 0;
+  height: 35%;
+  background: #a8adb8;
+  border-radius: 0 0 8px 8px;
+}
+.dv-url {
+  position: relative;
+  height: 0;
+  padding-bottom: 3.2%;
+  margin-bottom: 1.2%;
+}
+.dv-url > span {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  top: 15%;
+  height: 115%;
+  border-radius: 999px;
+  background: #22262f;
+  color: #aab0bd;
+  font-size: clamp(7px, 0.85vw, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dv-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24%;
+  aspect-ratio: 9 / 19.3;
+  background: #0d0f14;
+  border-radius: 16% / 7.5%;
+  padding: 3.4%;
+  box-shadow:
+    0 30px 50px -20px rgb(10 15 28 / 0.6),
+    inset 0 0 0 1.5px #3a3f4a;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dv-phone .dv-viewport {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 12% / 5.6%;
+}
+.dv-phone .dv-viewport::after {
+  content: "";
+  position: absolute;
+  top: 2.2%;
+  left: 50%;
+  width: 34%;
+  height: 3.6%;
+  transform: translateX(-50%);
+  background: #0d0f14;
+  border-radius: 999px;
+  z-index: 3;
+}
+.dv-viewport {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1f232b;
+  border-radius: 3px;
+}
+.dv-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dv-shot.is-on {
+  opacity: 1;
+  transform: none;
+}
+/* An app: three phones, the middle one in front */
+.dv-scene.is-app .dv-phone {
+  bottom: 2%;
+}
+.dv-scene.is-app .dv-mid {
+  left: 50%;
+  right: auto;
+  width: 27%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.dv-scene.is-app .dv-side {
+  width: 22.5%;
+  bottom: 6%;
+}
+.dv-scene.is-app .dv-left {
+  right: auto;
+  left: 14%;
+  transform: rotate(-7deg);
+}
+.dv-scene.is-app .dv-right {
+  right: 14%;
+  transform: rotate(7deg);
+}
+.group:hover .dv-scene:not(.is-app) .dv-phone {
+  transform: translateY(-4%);
+}
+.group:hover .dv-scene.is-app .dv-mid {
+  transform: translateX(-50%) translateY(-4%);
+}
+.group:hover .dv-scene.is-app .dv-left {
+  transform: rotate(-10deg) translateX(-6%);
+}
+.group:hover .dv-scene.is-app .dv-right {
+  transform: rotate(10deg) translateX(6%);
+}
+@keyframes dv-fill {
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-shot,
+  .dv-phone,
+  .dv-laptop {
+    transition: none;
+  }
 }

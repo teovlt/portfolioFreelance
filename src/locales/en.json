@@ -209,7 +209,14 @@
       "stack": "Stack"
     },
     "previous": "Previous project",
-    "next": "Next project"
+    "next": "Next project",
+    "platform": {
+      "web": "Website",
+      "app": "Mobile app"
+    },
+    "filterWeb": "Websites",
+    "filterApp": "Mobile apps",
+    "viewProject": "View project"
   },
   "reviews": {
     "leave": "Leave a review",

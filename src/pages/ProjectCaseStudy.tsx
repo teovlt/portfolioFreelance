@@ -3,13 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import NotFound from "@/pages/ErrorPage";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Globe, Monitor, Smartphone } from "lucide-react";
+import type { ReactNode, SVGProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useProjects } from "@/hooks/useProjects";
 import { ProjectCategory } from "@/types/project";
-import { projectCategory, sortProjects } from "@/utils/projects";
-import { ProjectGallery } from "@/components/customs/project-gallery";
+import { isApp, projectCategory, sortProjects } from "@/utils/projects";
+import { ProjectShowcase } from "@/components/customs/project-showcase";
 import { ProjectReview } from "@/components/customs/project-review";
 import { usePublicContent } from "@/hooks/usePublicContent";
 import type { Review } from "@/types/content";
@@ -46,6 +47,7 @@ export const ProjectCaseStudy = () => {
 
   const sorted = sortProjects(projects);
   const isDemo = projectCategory(study) === ProjectCategory.DEMO;
+  const app = isApp(study);
   const currentIndex = sorted.findIndex((p) => p.slug === slug);
   const next = sorted[(currentIndex + 1) % sorted.length];
   const projectReviews = reviews.filter((review) => typeof review.linkedProject === "object" && review.linkedProject?.slug === study.slug);
@@ -79,74 +81,125 @@ export const ProjectCaseStudy = () => {
         </Link>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <p className="eyebrow mb-3">
-            {lang === "fr" ? "Étude de cas" : "Case study"} · {isDemo ? t("projects.demoBadge") : t(`projects.status.${study.status}`)}
-          </p>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="eyebrow mr-1">{lang === "fr" ? "Étude de cas" : "Case study"}</span>
+            {isDemo && <Pill>{t("projects.demoBadge")}</Pill>}
+            <Pill>
+              {app ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />}
+              {t(`projects.platform.${app ? "app" : "web"}`)}
+            </Pill>
+            {app ? (
+              <>
+                {study.appStoreLink && (
+                  <Pill>
+                    <AppleLogo className="size-3.5" /> iPhone
+                  </Pill>
+                )}
+                {study.playStoreLink && (
+                  <Pill>
+                    <AndroidLogo className="size-3.5" /> Android
+                  </Pill>
+                )}
+              </>
+            ) : (
+              <Pill>
+                <Check className="size-3.5" />
+                {lang === "fr" ? "Adapté au mobile" : "Mobile-friendly"}
+              </Pill>
+            )}
+          </div>
           <h1 className="text-5xl md:text-7xl mb-5">{study.title}</h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10">{study.tagline[lang]}</p>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl">{study.tagline[lang]}</p>
+
+          {/* Only what the admin filled in: the site and its code, or the app's stores */}
+          {(app ? study.appStoreLink || study.playStoreLink : study.liveLink || study.githubLink) && (
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              {app ? (
+                <>
+                  {study.appStoreLink && (
+                    <StoreBadge
+                      href={study.appStoreLink}
+                      logo={<AppleLogo className="size-[26px]" />}
+                      small={lang === "fr" ? "Télécharger dans" : "Download on the"}
+                    >
+                      App Store
+                    </StoreBadge>
+                  )}
+                  {study.playStoreLink && (
+                    <StoreBadge
+                      href={study.playStoreLink}
+                      logo={<PlayLogo className="size-6" />}
+                      small={lang === "fr" ? "Disponible sur" : "Get it on"}
+                    >
+                      Google Play
+                    </StoreBadge>
+                  )}
+                </>
+              ) : (
+                <>
+                  {study.liveLink && (
+                    <a
+                      href={study.liveLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-colors hover:bg-foreground/90 sm:flex-none"
+                    >
+                      <Globe className="size-4" />
+                      {lang === "fr" ? "Voir le site" : "Visit the site"}
+                      <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </a>
+                  )}
+                  {study.githubLink && (
+                    <a
+                      href={study.githubLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-foreground/20 bg-card px-6 text-sm font-semibold transition-colors hover:border-foreground sm:flex-none"
+                    >
+                      <Github className="size-4" />
+                      {lang === "fr" ? "Code source" : "Source code"}
+                    </a>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
           {isDemo && (
-            <p className="text-sm text-muted-foreground border border-border rounded-lg bg-muted/40 px-4 py-3 mb-10">
+            <p className="mt-8 text-sm text-muted-foreground border border-border rounded-lg bg-muted/40 px-4 py-3">
               {t("projects.demoNotice")}
             </p>
           )}
 
-          <div className="flex flex-wrap gap-x-10 gap-y-4 py-7 border-y border-border mb-12">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                {lang === "fr" ? "Rôle" : "Role"}
-              </div>
-              <div className="text-sm font-semibold">{study.role[lang]}</div>
-            </div>
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                {lang === "fr" ? "Période" : "Timeline"}
-              </div>
-              <div className="text-sm font-semibold">{study.timeline[lang]}</div>
-            </div>
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                {lang === "fr" ? "Statut" : "Status"}
-              </div>
-              <div className="text-sm font-semibold">{t(`projects.status.${study.status}`)}</div>
-            </div>
-            {study.liveLink && (
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Live</div>
-                <a
-                  href={study.liveLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-semibold inline-flex items-center gap-1 border-b border-foreground"
-                >
-                  {study.liveLink.replace("https://", "")} <ArrowUpRight className="w-3 h-3" />
-                </a>
-              </div>
-            )}
-            {study.githubLink && (
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Code</div>
-                <a
-                  href={study.githubLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-semibold inline-flex items-center gap-1 border-b border-foreground"
-                >
-                  GitHub <ArrowUpRight className="w-3 h-3" />
-                </a>
-              </div>
-            )}
+          <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4 py-7 border-y border-border mb-12">
+            <Fact label={lang === "fr" ? "Rôle" : "Role"}>{study.role[lang]}</Fact>
+            <Fact label={lang === "fr" ? "Période" : "Timeline"}>{study.timeline[lang]}</Fact>
+            <Fact label={lang === "fr" ? "Statut" : "Status"}>{t(`projects.status.${study.status}`)}</Fact>
+            {app
+              ? (study.appStoreLink || study.playStoreLink) && (
+                  <Fact label={lang === "fr" ? "Disponible sur" : "Available on"}>
+                    {[study.appStoreLink && "iPhone", study.playStoreLink && "Android"].filter(Boolean).join(" · ")}
+                  </Fact>
+                )
+              : study.liveLink && (
+                  <Fact label={lang === "fr" ? "Adresse" : "Address"}>
+                    <a
+                      href={study.liveLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border-b border-foreground"
+                    >
+                      <Globe className="size-3.5" />
+                      {study.liveLink.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                      <ArrowUpRight className="size-3" />
+                    </a>
+                  </Fact>
+                )}
           </div>
 
-          <ProjectGallery
-            images={[study.image, ...(study.gallery ?? [])].filter(Boolean)}
-            title={study.title}
-            overlay={
-              projectReviews.length > 0 && projectReviews.map((review) => <ProjectReview key={review._id} review={review} floating />)
-            }
-          />
-          {/* Phones: the screenshot is too small to lay the review over it */}
+          <ProjectShowcase project={study} />
           {projectReviews.length > 0 && (
-            <div className="-mt-10 mb-14 space-y-3 sm:hidden">
+            <div className="-mt-4 mb-14 grid gap-3 sm:grid-cols-2">
               {projectReviews.map((review) => (
                 <ProjectReview key={review._id} review={review} className="bg-card" />
               ))}
@@ -242,3 +295,53 @@ export const ProjectCaseStudy = () => {
     </section>
   );
 };
+
+const Pill = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted py-1 pl-2 pr-2.5 text-xs font-semibold">
+    {children}
+  </span>
+);
+
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div>
+    <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">{label}</div>
+    <div className="text-sm font-semibold">{children}</div>
+  </div>
+);
+
+// Black badge in the stores' own style
+const StoreBadge = ({ href, logo, small, children }: { href: string; logo: ReactNode; small: string; children: ReactNode }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-[13px] bg-black pl-3.5 pr-5 text-white transition-transform hover:-translate-y-0.5 sm:flex-none"
+  >
+    {logo}
+    <span className="flex flex-col text-[17px] font-semibold leading-[1.05]">
+      <small className="text-[10.5px] font-medium opacity-85">{small}</small>
+      {children}
+    </span>
+  </a>
+);
+
+const AppleLogo = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+    <path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9c-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6s1.8-.8 3.3-.8 2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.3zM14 5.2c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z" />
+  </svg>
+);
+
+const AndroidLogo = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+    <path d="M17.6 9.5l1.8-3.1a.4.4 0 0 0-.7-.4l-1.8 3.1A11 11 0 0 0 12 8a11 11 0 0 0-4.9 1.1L5.3 6a.4.4 0 1 0-.7.4l1.8 3.1A10 10 0 0 0 1.5 17h21a10 10 0 0 0-4.9-7.5zM7 14.2a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+  </svg>
+);
+
+const PlayLogo = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" aria-hidden {...props}>
+    <path d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z" fill="#00d7fe" />
+    <path d="m16.8 8.6-3.4 3.4-9.8-9.7c.2-.1.5-.1.8 0l12.4 6.3z" fill="#00f076" />
+    <path d="m16.8 15.4-12.4 6.3c-.3.1-.6.1-.8 0l9.8-9.7 3.4 3.4z" fill="#ff3a44" />
+    <path d="M20.4 12c0 .5-.3.9-.7 1.1l-2.9 2.3-3.4-3.4 3.4-3.4 2.9 2.3c.4.2.7.6.7 1.1z" fill="#ffd400" />
+  </svg>
+);
