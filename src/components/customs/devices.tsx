@@ -3,14 +3,39 @@ import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 import { isApp, projectScreens } from "@/utils/projects";
 
+// Uploaded images can be fetched at these widths (server/src/routes/upload.routes.ts):
+// the browser picks the one closest to the frame, rather than shrinking a
+// 2000 px screenshot several times over, which blurs and jags the text
+const WIDTHS = [320, 480, 640, 960, 1280];
+const srcSet = (src: string) =>
+  /^\/api\/uploads\/[a-f0-9]{24}\.(png|jpg|webp|avif)$/.test(src)
+    ? WIDTHS.map((w) => `${src}?w=${w} ${w}w`).join(", ")
+    : undefined;
+
 // The screenshots of one screen, stacked; only the one at `index` shows, the
 // others fade out. A single image when the screen never changes.
-const Shots = ({ srcs, index, alt, eager }: { srcs: string[]; index: number; alt: string; eager?: boolean }) => (
+const Shots = ({
+  srcs,
+  index,
+  alt,
+  eager,
+  sizes,
+}: {
+  srcs: string[];
+  index: number;
+  alt: string;
+  eager?: boolean;
+  // Fallback width of the frame when the browser can't measure it
+  sizes: string;
+}) => (
   <>
     {srcs.map((src, i) => (
       <img
         key={`${src}-${i}`}
         src={src}
+        srcSet={srcSet(src)}
+        // "auto" (lazy images, recent browsers) measures the frame itself
+        sizes={`${eager && i === 0 ? "" : "auto, "}${sizes}`}
         alt={i === index ? alt : ""}
         aria-hidden={i !== index}
         loading={eager && i === 0 ? "eager" : "lazy"}
@@ -49,7 +74,7 @@ const Phone = ({
 }) => (
   <div className={cn("dv-phone", className)}>
     <div className="dv-viewport">
-      <Shots srcs={srcs} index={index} alt={alt} eager={eager} />
+      <Shots srcs={srcs} index={index} alt={alt} eager={eager} sizes="(min-width: 1024px) 340px, 30vw" />
       {zoom && <Zoom {...zoom} />}
     </div>
   </div>
@@ -131,6 +156,7 @@ export const DeviceScene = ({
               index={animated ? wrap(index, n) : 0}
               alt={alt}
               eager={eager}
+              sizes="(min-width: 1024px) 900px, 90vw"
             />
             {onOpen && <Zoom label={openLabel} onClick={() => onOpen(wrap(index, n))} />}
           </div>

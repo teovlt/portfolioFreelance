@@ -63,5 +63,36 @@ uploadRouter.post("/", requireAuth, imageUpload.single("file"), optimizeUpload, 
   res.status(201).json({ url: `/api/uploads/${req.file.filename}` });
 });
 
+// Smaller copies of an image, made with sharp on first request and kept on
+// disk. A browser shrinking a 2000 px screenshot several times over into a
+// small frame filters it coarsely and the text turns to mush; a copy already
+// near the displayed size stays crisp. GIFs keep their animation, unresized.
+export const RESIZE_WIDTHS = [320, 480, 640, 960, 1280];
+const resizedDir = path.join(uploadDir, "_w");
+const resizable = /^[a-f0-9]{24}\.(png|jpg|webp|avif)$/;
+
+uploadRouter.get("/:file", async (req, res, next) => {
+  const width = Number(req.query.w);
+  const { file } = req.params;
+  if (!req.query.w || !RESIZE_WIDTHS.includes(width) || !resizable.test(file)) return next();
+  const source = path.join(uploadDir, file);
+  const target = path.join(resizedDir, String(width), `${file}.webp`);
+  try {
+    if (!fs.existsSync(target)) {
+      if (!fs.existsSync(source)) return next();
+      await fs.promises.mkdir(path.dirname(target), { recursive: true });
+      const buffer = await sharp(source)
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 88, smartSubsample: true })
+        .toBuffer();
+      await fs.promises.writeFile(target, buffer);
+    }
+    res.sendFile(target, { immutable: true, maxAge: "1y" });
+  } catch (err) {
+    console.warn(`Could not resize ${file} to ${width}`, err);
+    next();
+  }
+});
+
 // Filenames are random and never reused, so they can be cached forever
 uploadRouter.use(express.static(uploadDir, { immutable: true, maxAge: "1y", index: false }));
