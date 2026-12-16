@@ -44,9 +44,9 @@ const Phone = ({
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
-// A website on a laptop, or an app on three
-// phones. With `animated`, every screenshot is loaded and `index` picks the
-// one shown, on every device at once; without, each device shows a still.
+// A website on a laptop, or an app on three phones (the current screen in
+// the middle, its neighbours either side). With `animated`, every screenshot
+// is loaded and `index` picks the one shown; without, a still.
 export const DeviceScene = ({
   project,
   index = 0,
@@ -70,21 +70,19 @@ export const DeviceScene = ({
   if (isApp(project)) {
     const phones = [
       { offset: -1, className: "dv-side dv-left" },
-      { offset: 0, className: "dv-mid" },
       { offset: 1, className: "dv-side dv-right" },
+      { offset: 0, className: "dv-mid" },
     ];
     return (
-      <div className={cn("dv-scene is-app aspect-[16/11] w-full", className)}>
+      <div className={cn("dv-scene is-app aspect-[16/10] w-full", className)}>
         {phones.map(({ offset, className: position }) => {
           // Stills: the cover in the middle, the next screens either side
           const still = at(offset === 0 ? 0 : offset === -1 ? 1 : 2).mobile;
-          const srcs = animated ? screens.map((s) => s.mobile) : [still];
-          const shown = animated ? wrap(index + offset, n) : 0;
           return (
             <Phone
               key={offset}
-              srcs={srcs}
-              index={shown}
+              srcs={animated ? screens.map((s) => s.mobile) : [still]}
+              index={animated ? wrap(index + offset, n) : 0}
               alt={offset === 0 ? alt : ""}
               className={position}
               eager={eager && offset === 0}

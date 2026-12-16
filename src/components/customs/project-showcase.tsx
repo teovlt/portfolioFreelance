@@ -44,7 +44,6 @@ export const ProjectShowcase = ({ project }: { project: Project }) => {
       aria-roledescription={several ? "carousel" : undefined}
       aria-label={project.title}
       onKeyDown={onKeyDown}
-      className="mb-14"
     >
       <motion.div
         onPanEnd={several ? onPanEnd : undefined}
@@ -64,7 +63,7 @@ export const ProjectShowcase = ({ project }: { project: Project }) => {
             animated
             showUrl
             eager
-            className={cn(isApp(project) ? "aspect-[16/12] sm:aspect-[16/10]" : "aspect-[16/10.4]")}
+            className={cn(isApp(project) ? "aspect-[5/4]" : "aspect-[16/10.4]")}
           />
         </div>
       </motion.div>

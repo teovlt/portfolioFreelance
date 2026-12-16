@@ -71,7 +71,7 @@ export const ProjectCaseStudy = () => {
         </script>
       </Helmet>
 
-      <div className="container max-w-4xl mx-auto">
+      <div className="container max-w-6xl mx-auto">
         <Link
           to="/#projects-section"
           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mb-10"
@@ -81,173 +81,176 @@ export const ProjectCaseStudy = () => {
         </Link>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="eyebrow mr-1">{lang === "fr" ? "Étude de cas" : "Case study"}</span>
-            {isDemo && <Pill>{t("projects.demoBadge")}</Pill>}
-            <Pill>
-              {app ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />}
-              {t(`projects.platform.${app ? "app" : "web"}`)}
-            </Pill>
-            {app ? (
-              <>
-                {study.appStoreLink && (
-                  <Pill>
-                    <AppleLogo className="size-3.5" /> iPhone
-                  </Pill>
-                )}
-                {study.playStoreLink && (
-                  <Pill>
-                    <AndroidLogo className="size-3.5" /> Android
-                  </Pill>
-                )}
-              </>
-            ) : (
-              <Pill>
-                <Check className="size-3.5" />
-                {lang === "fr" ? "Adapté au mobile" : "Mobile-friendly"}
-              </Pill>
-            )}
-          </div>
-          <h1 className="text-5xl md:text-7xl mb-5">{study.title}</h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl">{study.tagline[lang]}</p>
+          {/* Screens on the left, kept in view while the story scrolls on the right.
+              On a phone: the header, the screens, then the story. */}
+          <div className="grid gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-14 lg:items-start">
+            <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28">
+              <ProjectShowcase project={study} />
+            </div>
 
-          {/* Only what the admin filled in: the site and its code, or the app's stores */}
-          {(app ? study.appStoreLink || study.playStoreLink : study.liveLink || study.githubLink) && (
-            <div className="mt-7 flex flex-wrap gap-2.5">
-              {app ? (
-                <>
-                  {study.appStoreLink && (
-                    <StoreBadge
-                      href={study.appStoreLink}
-                      logo={<AppleLogo className="size-[26px]" />}
-                      small={lang === "fr" ? "Télécharger dans" : "Download on the"}
-                    >
-                      App Store
-                    </StoreBadge>
+            <div className="order-1 lg:order-none lg:col-start-2 lg:row-start-1">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <span className="eyebrow mr-1">{lang === "fr" ? "Étude de cas" : "Case study"}</span>
+                {isDemo && <Pill>{t("projects.demoBadge")}</Pill>}
+                <Pill>
+                  {app ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />}
+                  {t(`projects.platform.${app ? "app" : "web"}`)}
+                </Pill>
+                {app ? (
+                  <>
+                    {study.appStoreLink && (
+                      <Pill>
+                        <AppleLogo className="size-3.5" /> iPhone
+                      </Pill>
+                    )}
+                    {study.playStoreLink && (
+                      <Pill>
+                        <AndroidLogo className="size-3.5" /> Android
+                      </Pill>
+                    )}
+                  </>
+                ) : (
+                  <Pill>
+                    <Check className="size-3.5" />
+                    {lang === "fr" ? "Adapté au mobile" : "Mobile-friendly"}
+                  </Pill>
+                )}
+              </div>
+              <h1 className="text-4xl md:text-6xl lg:text-[3.4rem] lg:leading-[1.05] mb-5">{study.title}</h1>
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl">{study.tagline[lang]}</p>
+
+              {/* Only what the admin filled in: the site and its code, or the app's stores */}
+              {(app ? study.appStoreLink || study.playStoreLink : study.liveLink || study.githubLink) && (
+                <div className="mt-7 flex flex-wrap gap-2.5">
+                  {app ? (
+                    <>
+                      {study.appStoreLink && (
+                        <StoreBadge
+                          href={study.appStoreLink}
+                          logo={<AppleLogo className="size-[26px]" />}
+                          small={lang === "fr" ? "Télécharger dans" : "Download on the"}
+                        >
+                          App Store
+                        </StoreBadge>
+                      )}
+                      {study.playStoreLink && (
+                        <StoreBadge
+                          href={study.playStoreLink}
+                          logo={<PlayLogo className="size-6" />}
+                          small={lang === "fr" ? "Disponible sur" : "Get it on"}
+                        >
+                          Google Play
+                        </StoreBadge>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {study.liveLink && (
+                        <a
+                          href={study.liveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-colors hover:bg-foreground/90 sm:flex-none"
+                        >
+                          <Globe className="size-4" />
+                          {lang === "fr" ? "Voir le site" : "Visit the site"}
+                          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </a>
+                      )}
+                      {study.githubLink && (
+                        <a
+                          href={study.githubLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-foreground/20 bg-card px-6 text-sm font-semibold transition-colors hover:border-foreground sm:flex-none"
+                        >
+                          <Github className="size-4" />
+                          {lang === "fr" ? "Code source" : "Source code"}
+                        </a>
+                      )}
+                    </>
                   )}
-                  {study.playStoreLink && (
-                    <StoreBadge
-                      href={study.playStoreLink}
-                      logo={<PlayLogo className="size-6" />}
-                      small={lang === "fr" ? "Disponible sur" : "Get it on"}
-                    >
-                      Google Play
-                    </StoreBadge>
-                  )}
-                </>
-              ) : (
-                <>
-                  {study.liveLink && (
-                    <a
-                      href={study.liveLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-colors hover:bg-foreground/90 sm:flex-none"
-                    >
-                      <Globe className="size-4" />
-                      {lang === "fr" ? "Voir le site" : "Visit the site"}
-                      <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </a>
-                  )}
-                  {study.githubLink && (
-                    <a
-                      href={study.githubLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-foreground/20 bg-card px-6 text-sm font-semibold transition-colors hover:border-foreground sm:flex-none"
-                    >
-                      <Github className="size-4" />
-                      {lang === "fr" ? "Code source" : "Source code"}
-                    </a>
-                  )}
-                </>
+                </div>
               )}
-            </div>
-          )}
 
-          {isDemo && (
-            <p className="mt-8 text-sm text-muted-foreground border border-border rounded-lg bg-muted/40 px-4 py-3">
-              {t("projects.demoNotice")}
-            </p>
-          )}
+              {isDemo && (
+                <p className="mt-8 text-sm text-muted-foreground border border-border rounded-lg bg-muted/40 px-4 py-3">
+                  {t("projects.demoNotice")}
+                </p>
+              )}
 
-          <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4 py-7 border-y border-border mb-12">
-            <Fact label={lang === "fr" ? "Rôle" : "Role"}>{study.role[lang]}</Fact>
-            <Fact label={lang === "fr" ? "Période" : "Timeline"}>{study.timeline[lang]}</Fact>
-            <Fact label={lang === "fr" ? "Statut" : "Status"}>{t(`projects.status.${study.status}`)}</Fact>
-            {app
-              ? (study.appStoreLink || study.playStoreLink) && (
-                  <Fact label={lang === "fr" ? "Disponible sur" : "Available on"}>
-                    {[study.appStoreLink && "iPhone", study.playStoreLink && "Android"].filter(Boolean).join(" · ")}
-                  </Fact>
-                )
-              : study.liveLink && (
-                  <Fact label={lang === "fr" ? "Adresse" : "Address"}>
-                    <a
-                      href={study.liveLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 border-b border-foreground"
-                    >
-                      <Globe className="size-3.5" />
-                      {study.liveLink.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
-                      <ArrowUpRight className="size-3" />
-                    </a>
-                  </Fact>
-                )}
-          </div>
-
-          <ProjectShowcase project={study} />
-          {projectReviews.length > 0 && (
-            <div className="-mt-4 mb-14 grid gap-3 sm:grid-cols-2">
-              {projectReviews.map((review) => (
-                <ProjectReview key={review._id} review={review} className="bg-card" />
-              ))}
-            </div>
-          )}
-
-          <div className="grid sm:grid-cols-2 gap-12 mb-16">
-            <div>
-              <h2 className="text-xl font-bold mb-3">{lang === "fr" ? "Aperçu" : "Overview"}</h2>
-              <p className="text-muted-foreground leading-relaxed text-justify hyphens-auto">{study.overview[lang]}</p>
-            </div>
-            <div>
-              <h2 className="text-xl font-bold mb-3">{lang === "fr" ? "Stack technique" : "Stack"}</h2>
-              <div className="flex flex-wrap gap-2">
-                {study.stack.map((tech) => (
-                  <Badge key={tech} variant="outline">
-                    {tech}
-                  </Badge>
-                ))}
+              <div className="mt-9 grid grid-cols-2 gap-x-8 gap-y-5 py-6 border-y border-border">
+                <Fact label={lang === "fr" ? "Rôle" : "Role"}>{study.role[lang]}</Fact>
+                <Fact label={lang === "fr" ? "Période" : "Timeline"}>{study.timeline[lang]}</Fact>
+                <Fact label={lang === "fr" ? "Statut" : "Status"}>{t(`projects.status.${study.status}`)}</Fact>
+                {app
+                  ? (study.appStoreLink || study.playStoreLink) && (
+                      <Fact label={lang === "fr" ? "Disponible sur" : "Available on"}>
+                        {[study.appStoreLink && "iPhone", study.playStoreLink && "Android"].filter(Boolean).join(" · ")}
+                      </Fact>
+                    )
+                  : study.liveLink && (
+                      <Fact label={lang === "fr" ? "Adresse" : "Address"}>
+                        <a
+                          href={study.liveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 border-b border-foreground"
+                        >
+                          <Globe className="size-3.5" />
+                          {study.liveLink.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                          <ArrowUpRight className="size-3" />
+                        </a>
+                      </Fact>
+                    )}
               </div>
             </div>
-          </div>
 
-          <div className="grid sm:grid-cols-2 gap-12 mb-16">
-            <div>
-              <h2 className="text-lg font-bold mb-3">{lang === "fr" ? "Le défi" : "The Challenge"}</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed text-justify hyphens-auto">{study.challenge[lang]}</p>
-            </div>
-            <div>
-              <h2 className="text-lg font-bold mb-3">{lang === "fr" ? "L'approche" : "The Approach"}</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed text-justify hyphens-auto">{study.approach[lang]}</p>
-            </div>
-          </div>
-
-          <div className="mb-16">
-            <h2 className="text-xl font-bold mb-2">{lang === "fr" ? "Fonctionnalités clés" : "Key Features"}</h2>
-            <div className="divide-y divide-border border-y border-border">
-              {study.features.map((feature, i) => (
-                <div key={i} className="flex items-start gap-3 py-4 text-sm">
-                  <ArrowRight className="w-4 h-4 text-accent-foreground flex-shrink-0 mt-0.5" />
-                  {feature[lang]}
+            <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-2 divide-y divide-border">
+              <Story title={lang === "fr" ? "Aperçu" : "Overview"}>
+                <p>{study.overview[lang]}</p>
+              </Story>
+              <Story title={lang === "fr" ? "Le défi" : "The challenge"}>
+                <p>{study.challenge[lang]}</p>
+              </Story>
+              <Story title={lang === "fr" ? "L'approche" : "The approach"}>
+                <p>{study.approach[lang]}</p>
+              </Story>
+              {study.features.length > 0 && (
+                <Story title={lang === "fr" ? "Fonctionnalités clés" : "Key features"}>
+                  <ul className="grid gap-2.5">
+                    {study.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-foreground">
+                        <span className="mt-0.5 flex size-5 flex-none items-center justify-center rounded-full bg-primary/10 text-primary">
+                          <Check className="size-3" />
+                        </span>
+                        {feature[lang]}
+                      </li>
+                    ))}
+                  </ul>
+                </Story>
+              )}
+              <Story title={lang === "fr" ? "Stack technique" : "Stack"}>
+                <div className="flex flex-wrap gap-2">
+                  {study.stack.map((tech) => (
+                    <Badge key={tech} variant="outline">
+                      {tech}
+                    </Badge>
+                  ))}
                 </div>
-              ))}
+              </Story>
+              {projectReviews.length > 0 && (
+                <div className="grid gap-3 pt-7">
+                  {projectReviews.map((review) => (
+                    <ProjectReview key={review._id} review={review} className="bg-card" />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Turns a reader who liked the project into a call */}
-          <div className="mb-16 relative rounded-3xl overflow-hidden bg-foreground text-background grain">
+          <div className="mt-20 mb-16 relative rounded-3xl overflow-hidden bg-foreground text-background grain">
             <div className="relative px-8 sm:px-12 py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
               <div className="max-w-md">
                 <h2 className="text-2xl sm:text-3xl font-display font-bold mb-3">
@@ -295,6 +298,13 @@ export const ProjectCaseStudy = () => {
     </section>
   );
 };
+
+const Story = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="py-7 first:pt-0">
+    <h2 className="text-xl font-bold mb-3">{title}</h2>
+    <div className="text-muted-foreground leading-relaxed">{children}</div>
+  </section>
+);
 
 const Pill = ({ children }: { children: ReactNode }) => (
   <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted py-1 pl-2 pr-2.5 text-xs font-semibold">

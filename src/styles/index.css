@@ -490,38 +490,51 @@
 .group:hover .dv-scene.is-web .dv-laptop {
   transform: translateY(-1.5%);
 }
-/* An app: three phones, the middle one in front */
+/* An app: three phones sized by the scene's height, the middle one in front.
+   The bezel is in % of the scene's width, so it stays thin at any size. */
 .dv-scene.is-app .dv-phone {
-  bottom: 2%;
-}
-.dv-scene.is-app .dv-mid {
   left: 50%;
   right: auto;
-  width: 27%;
+  bottom: auto;
+  width: auto;
+  padding: 0.8%;
+  border-radius: 14% / 6.6%;
+  box-shadow:
+    0 40px 60px -30px rgb(10 15 28 / 0.55),
+    inset 0 0 0 1px #3a3f4a;
+}
+.dv-scene.is-app .dv-phone .dv-viewport {
+  border-radius: 12.4% / 5.8%;
+}
+.dv-scene.is-app .dv-phone .dv-viewport::after {
+  top: 1.6%;
+  width: 28%;
+  height: 2.9%;
+}
+.dv-scene.is-app .dv-mid {
+  top: 3%;
+  height: 93%;
   transform: translateX(-50%);
   z-index: 2;
 }
 .dv-scene.is-app .dv-side {
-  width: 22.5%;
-  bottom: 6%;
+  top: 13%;
+  height: 78%;
 }
 .dv-scene.is-app .dv-left {
-  right: auto;
-  left: 14%;
-  transform: rotate(-7deg);
+  transform: translateX(-145%) rotate(-6deg);
 }
 .dv-scene.is-app .dv-right {
-  right: 14%;
-  transform: rotate(7deg);
+  transform: translateX(45%) rotate(6deg);
 }
 .group:hover .dv-scene.is-app .dv-mid {
-  transform: translateX(-50%) translateY(-4%);
+  transform: translateX(-50%) translateY(-2%);
 }
 .group:hover .dv-scene.is-app .dv-left {
-  transform: rotate(-10deg) translateX(-6%);
+  transform: translateX(-152%) rotate(-8deg);
 }
 .group:hover .dv-scene.is-app .dv-right {
-  transform: rotate(10deg) translateX(6%);
+  transform: translateX(52%) rotate(8deg);
 }
 @keyframes dv-fill {
   to {
