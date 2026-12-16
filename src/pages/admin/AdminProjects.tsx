@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, FolderKanban, Github, Globe, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, FolderKanban, Github, Globe, GripVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -63,20 +64,29 @@ export const AdminProjects = () => {
     }
   };
 
-  // Swaps `project` with its neighbour in the list as shown (possibly filtered),
-  // then persists the order of the whole list: it's the order of the site
-  const move = async (project: Project, direction: -1 | 1) => {
-    const neighbour = filtered[filtered.findIndex((p) => p._id === project._id) + direction];
-    if (!neighbour) return;
+  // Order of the list when the drag started, to persist only a real change
+  const dragStartIds = useRef<string[]>([]);
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
 
-    const next = [...projects];
-    const a = next.findIndex((p) => p._id === project._id);
-    const b = next.findIndex((p) => p._id === neighbour._id);
-    [next[a], next[b]] = [next[b], next[a]];
-    setProjects(next);
+  // Drag & drop runs on the list as shown (possibly filtered): the shown
+  // projects swap among the slots they hold in the whole list, the others stay
+  const reorderShown = (shown: Project[]) => {
+    const ids = new Set(filtered.map((p) => p._id));
+    let i = 0;
+    setProjects((current) => current.map((p) => (ids.has(p._id) ? shown[i++] : p)));
+  };
 
+  const startDrag = () => {
+    dragStartIds.current = projectsRef.current.map((p) => p._id);
+  };
+
+  // Persists the order of the whole list once dropped: it's the order of the site
+  const endDrag = async () => {
+    const ids = projectsRef.current.map((p) => p._id);
+    if (ids.join() === dragStartIds.current.join()) return;
     try {
-      setProjects(await apiRequest<Project[]>("/projects/reorder", { method: "PUT", body: { ids: next.map((p) => p._id) }, token }));
+      setProjects(await apiRequest<Project[]>("/projects/reorder", { method: "PUT", body: { ids }, token }));
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Réorganisation impossible.");
       refresh();
@@ -113,8 +123,18 @@ export const AdminProjects = () => {
       hint: counts.hidden ? `${counts.hidden} masqué${counts.hidden > 1 ? "s" : ""}` : "Visibles sur le portfolio",
       accent: "bg-foreground",
     },
-    { label: statusMeta[ProjectStatus.DONE].label, value: counts[ProjectStatus.DONE], hint: "Livrés et en ligne", accent: statusMeta[ProjectStatus.DONE].dot },
-    { label: statusMeta[ProjectStatus.ONGOING].label, value: counts[ProjectStatus.ONGOING], hint: "En développement", accent: statusMeta[ProjectStatus.ONGOING].dot },
+    {
+      label: statusMeta[ProjectStatus.DONE].label,
+      value: counts[ProjectStatus.DONE],
+      hint: "Livrés et en ligne",
+      accent: statusMeta[ProjectStatus.DONE].dot,
+    },
+    {
+      label: statusMeta[ProjectStatus.ONGOING].label,
+      value: counts[ProjectStatus.ONGOING],
+      hint: "En développement",
+      accent: statusMeta[ProjectStatus.ONGOING].dot,
+    },
     {
       label: "Dernière modif.",
       value: lastUpdated ? shortDateFormatter.format(new Date(lastUpdated.updatedAt)) : "—",
@@ -138,7 +158,9 @@ export const AdminProjects = () => {
         <div>
           <p className="eyebrow mb-3">Contenu</p>
           <h1 className="text-3xl sm:text-4xl font-display font-bold tracking-tight">Projets</h1>
-          <p className="mt-2 text-muted-foreground">Les études de cas affichées dans la section projets du portfolio, dans l'ordre de cette liste.</p>
+          <p className="mt-2 text-muted-foreground">
+            Les études de cas affichées dans la section projets du portfolio, dans l'ordre de cette liste.
+          </p>
         </div>
         <Button asChild size="lg" className="w-fit">
           <Link to="/admin/projects/new">
@@ -192,7 +214,7 @@ export const AdminProjects = () => {
         </div>
 
         {/* Column headings */}
-        <div className="hidden xl:grid grid-cols-[minmax(0,1fr)_200px_110px_120px_248px] gap-4 border-b border-border bg-muted/40 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="hidden xl:grid grid-cols-[minmax(0,1fr)_200px_110px_120px_200px] gap-4 border-b border-border bg-muted/40 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           <span>Projet</span>
           <span>Stack</span>
           <span>Statut</span>
@@ -223,7 +245,9 @@ export const AdminProjects = () => {
             </div>
             <p className="mt-4 font-semibold">{projects.length === 0 ? "Aucun projet pour l'instant" : "Aucun résultat"}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {projects.length === 0 ? "Ajoute ton premier projet pour qu'il apparaisse sur le portfolio." : "Essaie une autre recherche ou un autre filtre."}
+              {projects.length === 0
+                ? "Ajoute ton premier projet pour qu'il apparaisse sur le portfolio."
+                : "Essaie une autre recherche ou un autre filtre."}
             </p>
             {projects.length === 0 && (
               <Button asChild className="mt-5">
@@ -237,107 +261,108 @@ export const AdminProjects = () => {
         )}
 
         {!isLoading && !error && filtered.length > 0 && (
-          <ul className="divide-y divide-border">
-            {filtered.map((project, index) => (
-              <li
+          <Reorder.Group as="ul" axis="y" values={filtered} onReorder={reorderShown} className="divide-y divide-border">
+            {filtered.map((project) => (
+              <ProjectRow
                 key={project._id}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_200px_110px_120px_248px] items-center gap-x-4 gap-y-3 px-4 sm:px-5 py-4 hover:bg-muted/40 transition-colors"
+                project={project}
+                position={projects.indexOf(project) + 1}
+                onDragStart={startDrag}
+                onDragEnd={endDrag}
+                className="group grid grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_200px_110px_120px_200px] items-center gap-x-4 gap-y-3 px-4 sm:px-5 py-4 hover:bg-muted/40 transition-colors"
               >
-                <div className={cn("flex items-center gap-4 min-w-0", !project.visible && "opacity-60")}>
-                  <div className="relative hidden sm:block h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-                    <img src={project.image} alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <Link to={`/admin/projects/${project.slug}/edit`} className="block truncate font-semibold hover:text-primary transition-colors">
-                      {project.title}
-                    </Link>
-                    <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
-                      <span className="font-mono">/{project.slug}</span>
-                      <span className="opacity-40">·</span>
-                      <span>#{project.order + 1}</span>
-                      {project.liveLink && <Globe className="h-3 w-3" aria-label="Lien live" />}
-                      {project.githubLink && <Github className="h-3 w-3" aria-label="Lien GitHub" />}
-                      {!project.visible && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
-                          <EyeOff className="h-3 w-3" />
-                          Masqué
+                {(handle) => (
+                  <>
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                      {handle}
+                      <div className={cn("flex items-center gap-4 min-w-0", !project.visible && "opacity-60")}>
+                        <div className="relative hidden sm:block h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                          <img src={project.image} alt="" className="h-full w-full object-cover" />
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            to={`/admin/projects/${project.slug}/edit`}
+                            className="block truncate font-semibold hover:text-primary transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                          <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
+                            <span className="font-mono">/{project.slug}</span>
+                            {project.liveLink && <Globe className="h-3 w-3" aria-label="Lien live" />}
+                            {project.githubLink && <Github className="h-3 w-3" aria-label="Lien GitHub" />}
+                            {!project.visible && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
+                                <EyeOff className="h-3 w-3" />
+                                Masqué
+                              </span>
+                            )}
+                          </p>
+                          <ProjectStatusBadge status={project.status} className="sm:hidden mt-2" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="hidden xl:flex flex-wrap gap-1">
+                      {project.stack.slice(0, 3).map((tech) => (
+                        <span key={tech} className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {tech}
+                        </span>
+                      ))}
+                      {project.stack.length > 3 && (
+                        <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          +{project.stack.length - 3}
                         </span>
                       )}
-                    </p>
-                    <ProjectStatusBadge status={project.status} className="sm:hidden mt-2" />
-                  </div>
-                </div>
+                    </div>
 
-                <div className="hidden xl:flex flex-wrap gap-1">
-                  {project.stack.slice(0, 3).map((tech) => (
-                    <span key={tech} className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      {tech}
-                    </span>
-                  ))}
-                  {project.stack.length > 3 && (
-                    <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">+{project.stack.length - 3}</span>
-                  )}
-                </div>
+                    <div className="hidden xl:block">
+                      <ProjectStatusBadge status={project.status} />
+                    </div>
 
-                <div className="hidden xl:block">
-                  <ProjectStatusBadge status={project.status} />
-                </div>
+                    <p className="hidden xl:block text-sm text-muted-foreground">{dateFormatter.format(new Date(project.updatedAt))}</p>
 
-                <p className="hidden xl:block text-sm text-muted-foreground">{dateFormatter.format(new Date(project.updatedAt))}</p>
-
-                <div className="flex items-center justify-end gap-1">
-                  <ProjectStatusBadge status={project.status} className="hidden sm:inline-flex xl:hidden mr-1" />
-                  <Button variant="ghost" size="icon" className="h-9 w-9" title="Monter" disabled={index === 0} onClick={() => move(project, -1)}>
-                    <ChevronUp />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9"
-                    title="Descendre"
-                    disabled={index === filtered.length - 1}
-                    onClick={() => move(project, 1)}
-                  >
-                    <ChevronDown />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9"
-                    title={project.visible ? "Masquer du site" : "Publier sur le site"}
-                    onClick={() => toggleVisible(project)}
-                  >
-                    {project.visible ? <Eye /> : <EyeOff className="text-muted-foreground" />}
-                  </Button>
-                  {project.visible ? (
-                    <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Voir sur le site">
-                      <Link to={`/projects/${project.slug}`} target="_blank" rel="noopener noreferrer">
-                        <ArrowUpRight />
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button variant="ghost" size="icon" className="h-9 w-9" title="Masqué : pas de page publique" disabled>
-                      <ArrowUpRight />
-                    </Button>
-                  )}
-                  <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Modifier">
-                    <Link to={`/admin/projects/${project.slug}/edit`}>
-                      <Pencil />
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 hover:bg-destructive/10 hover:text-destructive"
-                    title="Supprimer"
-                    onClick={() => askDelete(project)}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              </li>
+                    <div className="flex items-center justify-end gap-1">
+                      <ProjectStatusBadge status={project.status} className="hidden sm:inline-flex xl:hidden mr-1" />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        title={project.visible ? "Masquer du site" : "Publier sur le site"}
+                        onClick={() => toggleVisible(project)}
+                      >
+                        {project.visible ? <Eye /> : <EyeOff className="text-muted-foreground" />}
+                      </Button>
+                      {project.visible ? (
+                        <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Voir sur le site">
+                          <Link to={`/projects/${project.slug}`} target="_blank" rel="noopener noreferrer">
+                            <ArrowUpRight />
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" size="icon" className="h-9 w-9" title="Masqué : pas de page publique" disabled>
+                          <ArrowUpRight />
+                        </Button>
+                      )}
+                      <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Modifier">
+                        <Link to={`/admin/projects/${project.slug}/edit`}>
+                          <Pencil />
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 hover:bg-destructive/10 hover:text-destructive"
+                        title="Supprimer"
+                        onClick={() => askDelete(project)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </ProjectRow>
             ))}
-          </ul>
+          </Reorder.Group>
         )}
 
         {!isLoading && !error && filtered.length > 0 && (
@@ -366,5 +391,60 @@ export const AdminProjects = () => {
         </DialogContent>
       </Dialog>
     </div>
+  );
+};
+
+type ProjectRowProps = {
+  project: Project;
+  position: number;
+  className: string;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  children: (handle: ReactNode) => ReactNode;
+};
+
+// A row that only drags from its handle (the site position + a grip, left of
+// the preview), so its links and buttons keep working
+const ProjectRow = ({ project, position, className, onDragStart, onDragEnd, children }: ProjectRowProps) => {
+  const controls = useDragControls();
+  const [isDragging, setIsDragging] = useState(false);
+
+  const startDrag = (event: PointerEvent) => {
+    event.preventDefault();
+    controls.start(event);
+  };
+
+  return (
+    <Reorder.Item
+      as="li"
+      value={project}
+      dragListener={false}
+      dragControls={controls}
+      onDragStart={() => {
+        setIsDragging(true);
+        onDragStart();
+      }}
+      onDragEnd={() => {
+        setIsDragging(false);
+        onDragEnd();
+      }}
+      className={cn(className, "relative bg-card", isDragging && "z-10 shadow-xl ring-1 ring-border")}
+    >
+      {children(
+        <button
+          type="button"
+          title="Glisser pour réordonner"
+          aria-label={`Position ${position}, glisser pour réordonner`}
+          onPointerDown={startDrag}
+          className={cn(
+            "flex h-12 w-10 flex-shrink-0 touch-none select-none items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+            isDragging ? "cursor-grabbing bg-muted text-foreground" : "cursor-grab",
+          )}
+        >
+          <GripVertical className="h-4 w-4 opacity-50" />
+          <span className="min-w-[1ch] text-sm font-semibold tabular-nums">{position}</span>
+        </button>,
+      )}
+    </Reorder.Item>
   );
 };
