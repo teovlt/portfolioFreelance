@@ -137,7 +137,7 @@ export const Navbar = () => {
               onClick={(e) => handleNavLinkClick("home-section", e)}
               className="flex items-center gap-2.5 font-display font-bold text-base tracking-tight"
             >
-              <span className="grid place-items-center h-[34px] w-[34px] rounded-[10px] bg-primary text-primary-foreground">
+              <span className="grid place-items-center h-[34px] w-[34px] rounded-[10px] bg-primary text-white">
                 <Logo className="h-[22px] w-[22px]" />
               </span>
               <span className="grid leading-tight">
@@ -177,7 +177,7 @@ export const Navbar = () => {
           {/* Mobile */}
           <div className="flex lg:hidden justify-between items-center p-2 rounded-full bg-card border border-border shadow-sm px-5 relative z-50">
             <Link to="/" className="flex items-center gap-2.5 font-display font-bold text-lg tracking-tight">
-              <span className="grid place-items-center h-[34px] w-[34px] rounded-[10px] bg-primary text-primary-foreground">
+              <span className="grid place-items-center h-[34px] w-[34px] rounded-[10px] bg-primary text-white">
                 <Logo className="h-[22px] w-[22px]" />
               </span>
               <span className="grid leading-tight">
