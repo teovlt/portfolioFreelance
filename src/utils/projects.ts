@@ -1,15 +1,10 @@
 import { ProjectCategory, ProjectPlatform, type Project } from "@/types/project";
 
-// Order in which the sections appear on the public site
-export const projectCategoryOrder = [ProjectCategory.CLIENT, ProjectCategory.DEMO, ProjectCategory.PERSONAL];
-
 // Projects saved before categories existed have none and count as personal
 export const projectCategory = (project: Project) => project.category ?? ProjectCategory.PERSONAL;
 
-export const sortProjects = (projects: Project[]) =>
-  [...projects].sort(
-    (a, b) => projectCategoryOrder.indexOf(projectCategory(a)) - projectCategoryOrder.indexOf(projectCategory(b)) || a.order - b.order,
-  );
+// The order set in the admin, whatever the kind of project
+export const sortProjects = (projects: Project[]) => [...projects].sort((a, b) => a.order - b.order);
 
 // Projects saved before platforms existed are websites
 export const projectPlatform = (project: Project) => project.platform ?? ProjectPlatform.WEB;
