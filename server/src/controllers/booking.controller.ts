@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import { HttpError } from "../middleware/error.middleware.js";
 import { Booking, BOOKING_SLOTS, BookingStatus } from "../models/Booking.js";
-import { notifyByFormspree } from "../utils/notify.js";
+import { notifyByEmail } from "../utils/notify.js";
 import { isEmail, str } from "../utils/input.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -87,16 +87,19 @@ export const createBooking = async (req: Request, res: Response) => {
   const dateLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(`${date}T12:00:00Z`),
   );
-  // Not awaited: the visitor shouldn't wait on Formspree
-  void notifyByFormspree({
-    _subject: `Nouveau rendez-vous : ${name}, ${dateLabel} à ${time}`,
-    name,
-    email,
-    telephone: phone,
-    creneau: `${dateLabel} à ${time}`,
-    forfait: pkg || undefined,
-    details: details || undefined,
-    gerer: `${process.env.FRONTEND_URL ?? ""}/admin/bookings`,
+  // Not awaited: the visitor shouldn't wait on the email
+  void notifyByEmail({
+    subject: `Nouveau rendez-vous : ${name}, ${dateLabel} à ${time}`,
+    replyTo: email,
+    fields: {
+      Nom: name,
+      Email: email,
+      Téléphone: phone,
+      Créneau: `${dateLabel} à ${time}`,
+      Forfait: pkg || undefined,
+      Détails: details || undefined,
+      Gérer: `${process.env.FRONTEND_URL ?? ""}/admin/bookings`,
+    },
   });
 
   res.status(201).json({ ok: true, id: booking.id });

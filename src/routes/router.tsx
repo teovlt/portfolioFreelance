@@ -78,6 +78,10 @@ const admin = {
     () => import("@/pages/admin/AdminContact"),
     (m) => m.AdminContact,
   ),
+  backups: page(
+    () => import("@/pages/admin/AdminBackups"),
+    (m) => m.AdminBackups,
+  ),
 };
 
 const ScrollToTop = () => {
@@ -218,6 +222,7 @@ export const router = createBrowserRouter([
       { path: "photos", lazy: admin.photos },
       { path: "socials", element: <SocialsRedirect /> },
       { path: "contact", lazy: admin.contact },
+      { path: "backups", lazy: admin.backups },
     ],
   },
 ]);

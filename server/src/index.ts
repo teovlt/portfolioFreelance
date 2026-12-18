@@ -4,6 +4,7 @@ import express from "express";
 import { connectDB } from "./config/db.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { backupRouter } from "./routes/backup.routes.js";
 import { bookingRouter } from "./routes/booking.routes.js";
 import { landingRouter } from "./routes/landing.routes.js";
 import { messageRouter } from "./routes/message.routes.js";
@@ -15,6 +16,7 @@ import { reviewRouter } from "./routes/review.routes.js";
 import { sitemapRouter } from "./routes/sitemap.routes.js";
 import { statsRouter } from "./routes/stats.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
+import { scheduleBackups } from "./utils/backup.js";
 import { scheduleRetention } from "./utils/retention.js";
 
 const app = express();
@@ -24,7 +26,8 @@ const app = express();
 // clients spoof it through X-Forwarded-For
 app.set("trust proxy", process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : 0);
 
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+// Content-Disposition carries the name of downloaded files (backups)
+app.use(cors({ origin: process.env.FRONTEND_URL, exposedHeaders: ["Content-Disposition"] }));
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
@@ -38,6 +41,7 @@ app.use("/api/faqs", faqRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/uploads", uploadRouter);
 app.use("/api/stats", statsRouter);
+app.use("/api/backups", backupRouter);
 app.use("/api/bookings", bookingRouter);
 app.use("/api/messages", messageRouter);
 app.use("/api/landings", landingRouter);
@@ -52,6 +56,7 @@ const port = process.env.PORT ? Number(process.env.PORT) : 4000;
 connectDB()
   .then(() => {
     scheduleRetention();
+    scheduleBackups();
     app.listen(port, () => {
       console.log(`Server listening on port ${port}`);
     });

@@ -1,21 +1,46 @@
-// Forwards a notification to the Formspree form set in FORMSPREE_ENDPOINT
-// (the same service the contact form uses), which emails it to me. Never
-// throws: a failed notification must not fail the request that triggered it.
-export const notifyByFormspree = async (fields: Record<string, string | number | undefined>) => {
-  const endpoint = process.env.FORMSPREE_ENDPOINT;
-  if (!endpoint) {
-    console.warn("FORMSPREE_ENDPOINT is not set — email notification skipped");
-    return;
-  }
+import { contactEmail, escapeHtml, layoutEmail, sendEmail } from "./email.js";
 
+const URL_PATTERN = /^https?:\/\//;
+
+// Emails a notification (new message, booking, review) to the contact inbox,
+// one row per field; empty fields are left out. `replyTo` lets me answer the
+// visitor straight from my inbox. Never throws: a failed notification must not
+// fail the request that triggered it.
+export const notifyByEmail = async ({
+  subject,
+  fields,
+  replyTo,
+}: {
+  subject: string;
+  fields: Record<string, string | number | undefined>;
+  replyTo?: string;
+}) => {
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(fields),
+    const to = await contactEmail();
+    if (!to) {
+      console.warn("No contact inbox (CONTACT_EMAIL or the site's email) — email notification skipped");
+      return;
+    }
+
+    const rows = Object.entries(fields)
+      .filter(([, value]) => value !== undefined && value !== "")
+      .map(([label, value]) => {
+        const text = escapeHtml(String(value));
+        const cell = URL_PATTERN.test(String(value)) ? `<a href="${text}">${text}</a>` : text.replace(/\n/g, "<br>");
+        return `<tr>
+          <td style="padding:8px 12px 8px 0;vertical-align:top;color:#78716c;font-size:13px;white-space:nowrap">${escapeHtml(label)}</td>
+          <td style="padding:8px 0;font-size:14px">${cell}</td>
+        </tr>`;
+      })
+      .join("");
+
+    await sendEmail({
+      to,
+      subject,
+      replyTo,
+      html: layoutEmail(subject, `<table style="border-collapse:collapse;width:100%">${rows}</table>`),
     });
-    if (!res.ok) console.error(`Formspree notification failed (${res.status}): ${await res.text()}`);
   } catch (err) {
-    console.error("Formspree notification failed", err);
+    console.error("Email notification failed", err);
   }
 };

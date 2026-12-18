@@ -141,8 +141,8 @@ export const PrivacyPolicy = () => {
           <li>
             <strong>{fr ? "Formulaire de contact et réservation d'appel" : "Contact form and call booking"}</strong>
             {fr
-              ? " : nom, email, téléphone si vous le donnez, message et créneau choisi. Ces informations sont enregistrées sur le serveur du site, et une copie m'est envoyée par email via le service Formspree pour que je puisse vous répondre."
-              : ": name, email, phone if you provide it, message and chosen slot. They are stored on the site's server, and a copy is emailed to me through the Formspree service so I can reply."}
+              ? " : nom, email, téléphone si vous le donnez, message et créneau choisi. Ces informations sont enregistrées sur le serveur du site, et une copie m'est envoyée par email via le service Resend pour que je puisse vous répondre."
+              : ": name, email, phone if you provide it, message and chosen slot. They are stored on the site's server, and a copy is emailed to me through the Resend service so I can reply."}
           </li>
           <li>
             <strong>{fr ? "Avis clients" : "Client reviews"}</strong>

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { Request, Response } from "express";
 import { HttpError } from "../middleware/error.middleware.js";
 import { PhotoSource, Review } from "../models/Review.js";
-import { notifyByFormspree } from "../utils/notify.js";
+import { notifyByEmail } from "../utils/notify.js";
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -79,24 +79,26 @@ const saveReview = async (req: Request, res: Response) => {
     order: last ? last.order + 1 : 0,
   });
 
-  // Not awaited: the visitor shouldn't wait on Formspree.
-  // `email` becomes the reply-to address; `_subject` the email's subject.
-  void notifyByFormspree({
-    _subject: `Nouvel avis de ${name} (${rating}/5)`,
-    name,
-    email: email || undefined,
-    note: `${"★".repeat(rating)}${"☆".repeat(5 - rating)} (${rating}/5)`,
-    avis: comment,
-    entreprise: company || undefined,
-    projet: project || undefined,
-    site: website || undefined,
-    photo: {
-      [PhotoSource.UPLOAD]: "Photo jointe à l'avis",
-      [PhotoSource.LINKEDIN]: "Autorise l'utilisation de sa photo LinkedIn — à ajouter à la main",
-      [PhotoSource.NONE]: "Pas de photo",
-    }[photoSource],
-    statut: "En attente — n'apparaît sur le site qu'une fois publié",
-    gerer: `${process.env.FRONTEND_URL ?? ""}/admin/reviews`,
+  // Not awaited: the visitor shouldn't wait on the email
+  void notifyByEmail({
+    subject: `Nouvel avis de ${name} (${rating}/5)`,
+    replyTo: email || undefined,
+    fields: {
+      Nom: name,
+      Email: email || undefined,
+      Note: `${"★".repeat(rating)}${"☆".repeat(5 - rating)} (${rating}/5)`,
+      Avis: comment,
+      Entreprise: company || undefined,
+      Projet: project || undefined,
+      Site: website || undefined,
+      Photo: {
+        [PhotoSource.UPLOAD]: "Photo jointe à l'avis",
+        [PhotoSource.LINKEDIN]: "Autorise l'utilisation de sa photo LinkedIn — à ajouter à la main",
+        [PhotoSource.NONE]: "Pas de photo",
+      }[photoSource],
+      Statut: "En attente — n'apparaît sur le site qu'une fois publié",
+      Gérer: `${process.env.FRONTEND_URL ?? ""}/admin/reviews`,
+    },
   });
 
   res.status(201).json({ ok: true, id: review.id });

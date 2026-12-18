@@ -26,8 +26,16 @@ services:
       # The site's index.html, which the API fills with each project's meta
       # tags for link previews (served by the portfolio container)
       SHELL_URL: http://portfolio/index.html
-      # Formspree form that emails me when a review is submitted
-      FORMSPREE_ENDPOINT: ${FORMSPREE_ENDPOINT:-https://formspree.io/f/mdkgvoeq}
+      # Emails (notifications and backups) go through Resend
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      # Inbox notified of new messages, bookings and reviews (default: the site's email)
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      # Inbox that receives the nightly encrypted backups (default: CONTACT_EMAIL)
+      BACKUP_EMAIL: ${BACKUP_EMAIL:-}
+      # 64 hex characters (openssl rand -hex 32), keep a copy outside the server
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
     volumes:
       # Images uploaded from the dashboard must survive redeploys
       - uploads:/app/uploads

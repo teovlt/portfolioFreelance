@@ -55,4 +55,8 @@ server/src/
 
 ## Déploiement
 
-`docker-compose.yml` lit `MONGODB_URI`, `JWT_SECRET` et, en option, `FRONTEND_URL` et `FORMSPREE_ENDPOINT` (notifications par email des messages, rendez-vous et avis). Les images envoyées depuis l'admin sont stockées dans le volume `uploads`.
+`docker-compose.yml` lit `MONGODB_URI`, `JWT_SECRET` et, en option, `FRONTEND_URL`. Les images envoyées depuis l'admin sont stockées dans le volume `uploads`.
+
+Emails (via Resend) : `RESEND_API_KEY`, `EMAIL_FROM` (adresse d'un domaine vérifié dans Resend), `CONTACT_EMAIL` (reçoit les messages, rendez-vous et avis ; par défaut l'email des Coordonnées) et `BACKUP_EMAIL` (reçoit les sauvegardes ; par défaut `CONTACT_EMAIL`).
+
+Sauvegardes (admin > Sauvegardes) : la base est exportée, chiffrée en AES-256-GCM avec `BACKUP_ENCRYPTION_KEY` (`openssl rand -hex 32`, à garder aussi hors du serveur) et envoyée chaque nuit à `BACKUP_HOUR` (2 h par défaut, heure de Paris) une fois activée. Restauration dans une base vide : `pnpm backup:restore <fichier.tvbk>` dans `server/` (ou `node dist/scripts/restoreBackup.js <fichier>` dans le conteneur), avec `MONGODB_URI` et `BACKUP_ENCRYPTION_KEY`. Les images du volume `uploads` ne sont pas incluses.

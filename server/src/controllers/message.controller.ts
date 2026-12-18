@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import { HttpError } from "../middleware/error.middleware.js";
 import { Message } from "../models/Message.js";
-import { notifyByFormspree } from "../utils/notify.js";
+import { notifyByEmail } from "../utils/notify.js";
 import { isEmail, str } from "../utils/input.js";
 
 export const createMessage = async (req: Request, res: Response) => {
@@ -23,14 +23,17 @@ export const createMessage = async (req: Request, res: Response) => {
 
   const saved = await Message.create({ name, email, subject, message });
 
-  // Not awaited: the visitor shouldn't wait on Formspree
-  void notifyByFormspree({
-    _subject: `Nouveau message de ${name} : ${subject}`,
-    name,
-    email,
-    sujet: subject,
-    message,
-    gerer: `${process.env.FRONTEND_URL ?? ""}/admin/messages`,
+  // Not awaited: the visitor shouldn't wait on the email
+  void notifyByEmail({
+    subject: `Nouveau message de ${name} : ${subject}`,
+    replyTo: email,
+    fields: {
+      Nom: name,
+      Email: email,
+      Sujet: subject,
+      Message: message,
+      Gérer: `${process.env.FRONTEND_URL ?? ""}/admin/messages`,
+    },
   });
 
   res.status(201).json({ ok: true, id: saved.id });

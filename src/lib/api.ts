@@ -39,6 +39,22 @@ export const apiRequest = async <T>(path: string, { method = "GET", body, token 
   return data as T;
 };
 
+// Downloads a file the API sends as an attachment (e.g. a backup archive)
+export const downloadFile = async (path: string, token: string | null, fallbackName: string) => {
+  const res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    const data = await res.json().catch(() => undefined);
+    throw new ApiError(res.status, data?.message ?? "Download failed");
+  }
+  const filename = res.headers.get("Content-Disposition")?.match(/filename="?([^";]+)"?/)?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 export const uploadImage = async (file: File, token: string | null): Promise<string> => {
   const body = new FormData();
   body.append("file", file);

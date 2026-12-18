@@ -10,7 +10,8 @@
     "seed:user": "tsx src/seed/seedUser.ts",
     "seed:projects": "tsx src/seed/seedProjects.ts",
     "seed:content": "tsx src/seed/seedContent.ts",
-    "seed:categories": "tsx src/seed/seedCategories.ts"
+    "seed:categories": "tsx src/seed/seedCategories.ts",
+    "backup:restore": "tsx src/scripts/restoreBackup.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -21,6 +22,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.0",
     "multer": "^2.5.0",
+    "resend": "^6.49.0",
     "sharp": "0.33.5"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   Contact,
+  DatabaseBackup,
   FolderKanban,
   HelpCircle,
   Images,
@@ -30,6 +31,7 @@ const navItems = [
   { to: "/admin/faqs", label: "FAQ", icon: HelpCircle, end: false },
   { to: "/admin/photos", label: "Photos", icon: Images, end: false },
   { to: "/admin/contact", label: "Coordonnées", icon: Contact, end: false },
+  { to: "/admin/backups", label: "Sauvegardes", icon: DatabaseBackup, end: false },
 ];
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
