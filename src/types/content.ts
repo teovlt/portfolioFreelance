@@ -83,6 +83,14 @@ export type Faq = Document &
     answer: LocalizedText;
   };
 
+export type Post = Document &
+  Displayable & {
+    url: string;
+    excerpt: LocalizedText;
+    image: string;
+    publishedAt: string;
+  };
+
 export const experienceTypes = ["formation", "alternance", "stage", "emploi", "freelance"] as const;
 export type ExperienceType = (typeof experienceTypes)[number];
 
@@ -121,6 +129,7 @@ export type Stats = {
   packages: CollectionStat;
   experiences: CollectionStat;
   faqs: CollectionStat;
+  posts: CollectionStat;
   contact: CollectionStat;
   bookings: { pending: number };
   messages: { unread: number };

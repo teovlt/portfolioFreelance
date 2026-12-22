@@ -12,6 +12,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Process } from "@/pages/Process";
 import { Faq } from "@/pages/Faq";
+import { Posts } from "@/pages/Posts";
 import { LocalSeo } from "@/pages/LocalSeo";
 import { BusinessSchema } from "@/components/BusinessSchema";
 import { SiteRays } from "@/components/SiteRays";
@@ -69,6 +70,10 @@ const admin = {
   faqs: page(
     () => import("@/pages/admin/AdminFaqs"),
     (m) => m.AdminFaqs,
+  ),
+  posts: page(
+    () => import("@/pages/admin/AdminPosts"),
+    (m) => m.AdminPosts,
   ),
   photos: page(
     () => import("@/pages/admin/AdminPhotos"),
@@ -152,6 +157,7 @@ export const router = createBrowserRouter([
             <Process />
             <Projects />
             <About />
+            <Posts />
             <LocalSeo />
             <Faq />
             <Contact />
@@ -219,6 +225,7 @@ export const router = createBrowserRouter([
       { path: "packages", lazy: admin.packages },
       { path: "experiences", lazy: admin.experiences },
       { path: "faqs", lazy: admin.faqs },
+      { path: "posts", lazy: admin.posts },
       { path: "photos", lazy: admin.photos },
       { path: "socials", element: <SocialsRedirect /> },
       { path: "contact", lazy: admin.contact },

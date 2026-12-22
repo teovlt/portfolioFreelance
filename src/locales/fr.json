@@ -171,6 +171,14 @@
     "pricesFallback": "Chaque formule affiche son prix de départ dans la section Tarifs.",
     "durationsFallback": "Chaque formule indique son délai dans la section Tarifs."
   },
+  "posts": {
+    "eyebrow": "LinkedIn",
+    "titleStart": "Derniers",
+    "titleHighlight": "posts",
+    "description": "Ce que je partage en ce moment : projets en cours, conseils et coulisses du métier.",
+    "follow": "Me suivre sur LinkedIn",
+    "read": "Lire sur LinkedIn"
+  },
   "projects": {
     "eyebrow": "Projets",
     "title": "Mes",

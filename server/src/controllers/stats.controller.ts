@@ -4,6 +4,7 @@ import { Experience } from "../models/Experience.js";
 import { Faq } from "../models/Faq.js";
 import { Package } from "../models/Package.js";
 import { Photo } from "../models/Photo.js";
+import { Post } from "../models/Post.js";
 import { Project } from "../models/Project.js";
 import { Review, ReviewStatus } from "../models/Review.js";
 import { Social } from "../models/Social.js";
@@ -19,7 +20,7 @@ const summarize = async (model: Model<any>) => {
 
 // Counts and last-modified dates for the dashboard cards
 export const getStats = async (req: Request, res: Response) => {
-  const [projects, reviews, photos, socials, packages, experiences, faqs, contact, pendingReviews, pendingBookings, unreadMessages] = await Promise.all([
+  const [projects, reviews, photos, socials, packages, experiences, faqs, posts, contact, pendingReviews, pendingBookings, unreadMessages] = await Promise.all([
     summarize(Project),
     summarize(Review),
     summarize(Photo),
@@ -27,6 +28,7 @@ export const getStats = async (req: Request, res: Response) => {
     summarize(Package),
     summarize(Experience),
     summarize(Faq),
+    summarize(Post),
     summarize(ContactInfo),
     Review.countDocuments({ status: ReviewStatus.PENDING }),
     Booking.countDocuments({ status: BookingStatus.PENDING }),
@@ -41,6 +43,7 @@ export const getStats = async (req: Request, res: Response) => {
     packages,
     experiences,
     faqs,
+    posts,
     contact,
     bookings: { pending: pendingBookings },
     messages: { unread: unreadMessages },

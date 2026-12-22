@@ -171,6 +171,14 @@
     "pricesFallback": "Each plan shows its starting price in the Pricing section.",
     "durationsFallback": "Each plan shows its timeline in the Pricing section."
   },
+  "posts": {
+    "eyebrow": "LinkedIn",
+    "titleStart": "Latest",
+    "titleHighlight": "posts",
+    "description": "What I'm sharing right now: ongoing projects, tips and behind the scenes.",
+    "follow": "Follow me on LinkedIn",
+    "read": "Read on LinkedIn"
+  },
   "projects": {
     "eyebrow": "Projects",
     "title": "My",

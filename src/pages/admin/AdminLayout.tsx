@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   MessageSquareQuote,
+  Newspaper,
   Package,
   Route,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const navItems = [
   { to: "/admin/packages", label: "Packages", icon: Package, end: false },
   { to: "/admin/experiences", label: "Parcours", icon: Route, end: false },
   { to: "/admin/faqs", label: "FAQ", icon: HelpCircle, end: false },
+  { to: "/admin/posts", label: "Posts LinkedIn", icon: Newspaper, end: false },
   { to: "/admin/photos", label: "Photos", icon: Images, end: false },
   { to: "/admin/contact", label: "Coordonnées", icon: Contact, end: false },
   { to: "/admin/backups", label: "Sauvegardes", icon: DatabaseBackup, end: false },
